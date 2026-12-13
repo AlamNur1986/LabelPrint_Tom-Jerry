@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cetak Label Tom & Jerry No. 103 & 121</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- SheetJS (XLSX) untuk Import & Export Excel/CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- jsPDF untuk Unduh PDF Presisi Milimeter -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style id="dynamic-page-style"></style>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* Styling Lembar Kertas Stiker Tom & Jerry */
+        .tj-sheet {
+            background-color: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            margin: 0 auto 24px auto;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* Grid Label di dalam Lembar */
+        .tj-grid {
+            display: grid;
+            box-sizing: border-box;
+        }
+
+        /* Kotak Stiker Individual */
+        .tj-label {
+            box-sizing: border-box;
+            border: 1px dashed #94a3b8;
+            border-radius: 2mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            background-color: #ffffff;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .tj-label:hover {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+
+        .tj-label.is-skipped {
+            background-color: #f8fafc;
+            border-color: #e2e8f0;
+        }
+
+        .tj-label-badge {
+            position: absolute;
+            top: 1.5mm;
+            right: 2mm;
+            font-size: 7pt;
+            color: #94a3b8;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        .tj-line {
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.25;
+        }
+
+        .tj-line.wrap-text {
+            white-space: normal;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        /* Container Khusus Cetak */
+        #print-root {
+            display: none;
+        }
+
+        /* Media Print: Sembunyikan UI, Tampilkan Hanya Container Cetak Bersih */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            #app-root,
+            #login-screen,
+            #toast-container,
+            .no-print {
+                display: none !important;
+            }
+
+            #print-root {
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            #print-root .tj-sheet {
+                box-shadow: none !important;
+                margin: 0 !important;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            #print-root .tj-sheet:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            #print-root .tj-label-badge {
+                display: none !important;
+            }
+
+            #print-root .tj-label.is-skipped {
+                background-color: transparent !important;
+                border-color: transparent !important;
+            }
+
+            body.hide-border-on-print #print-root .tj-label {
+                border: none !important;
+            }
+
+            body.show-border-on-print #print-root .tj-label {
+                border: 0.25mm solid #94a3b8 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- LAYAR LOGIN -->
+    <div id="login-screen" class="no-print fixed inset-0 z-50 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden">
+            <div class="bg-blue-600 px-6 py-6 text-white text-center relative overflow-hidden">
+                <div class="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
+                    <i class="fa-solid fa-tags text-2xl text-white"></i>
+                </div>
+                <h2 class="text-xl font-bold tracking-tight">LabelPrint Tom & Jerry</h2>
+                <p class="text-xs text-blue-100 mt-1">Silakan masuk untuk mengakses aplikasi cetak label</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div id="login-error-box" class="hidden bg-red-50 border border-red-200 text-red-700 px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation text-red-500 shrink-0"></i>
+                    <span id="login-error-text">Username atau Password salah!</span>
+                </div>
+
+                <div>
+                    <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user text-xs"></i>
+                        </span>
+                        <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan username"
+                            class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-lock text-xs"></i>
+                        </span>
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password"
+                            class="w-full pl-9 pr-10 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" title="Tampilkan / Sembunyikan Password">
+                            <i id="toggle-pwd-icon" class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-blue-200 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Masuk ke Aplikasi</span>
+                </button>
+            </form>
+
+            <div class="bg-slate-50 px-6 py-3 border-t border-slate-100 text-center">
+                <p class="text-[11px] text-slate-400">Sistem Cetak Stiker Presisi No. 103 &amp; No. 121</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTAINER APLIKASI UTAMA -->
+    <div id="app-root" class="hidden">
+        <!-- Navbar Atas -->
+        <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                        <i class="fa-solid fa-tags text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">LabelPrint Tom &amp; Jerry</h1>
+                        <p class="text-xs text-slate-500">Import Excel/CSV &amp; Cetak Stiker No. 103, 107, 121 &amp; 126</p>
+                    </div>
+                </div>
+
+                <!-- Pilihan Cepat Tipe Label -->
+                <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" id="btn-preset-103" onclick="selectPreset('103')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-blue-600 text-white shadow-xs">
+                        No. 103 <span class="hidden xl:inline font-normal opacity-90">(32×64mm)</span>
+                    </button>
+                    <button type="button" id="btn-preset-107" onclick="selectPreset('107')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+                        No. 107 <span class="hidden xl:inline font-normal opacity-90">(18×50mm)</span>
+                    </button>
+                    <button type="button" id="btn-preset-121" onclick="selectPreset('121')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+                        No. 121 <span class="hidden xl:inline font-normal opacity-90">(38×75mm)</span>
+                    </button>
+                    <button type="button" id="btn-preset-126" onclick="selectPreset('126')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+                        No. 126 <span class="hidden xl:inline font-normal opacity-90">(34×99mm)</span>
+                    </button>
+                </div>
+
+                <!-- Tombol Aksi Cetak -->
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="downloadLabelsPDF()" title="Simpan / Unduh PDF Siap Cetak (Presisi mm)" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>Simpan / Unduh PDF</span>
+                    </button>
+                    <button type="button" onclick="openPrintWindow()" title="Buka Jendela Cetak (Tab Baru)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-up-right-from-square"></i>
+                        <span>Jendela Cetak (Tab Baru)</span>
+                    </button>
+                    <button type="button" onclick="openPrintOptionsModal()" title="Pilih Metode Cetak & Unduh PDF" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Cetak Label</span>
+                    </button>
+                    <button type="button" onclick="handleLogout()" title="Keluar dari aplikasi" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden lg:inline">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Layout Utama: Panel Kontrol (Kiri) & Pratinjau Lembar (Kanan) -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- PANEL KIRI: INPUT DATA & PENGATURAN -->
+                <div class="no-print lg:col-span-5 space-y-5">
+
+                    <!-- Tab Navigasi Pengaturan -->
+                    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+                        <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold">
+                            <button type="button" onclick="switchTab('data')" id="tab-btn-data" class="py-3 px-2 text-center border-b-2 border-blue-600 text-blue-600 bg-white transition cursor-pointer">
+                                <i class="fa-solid fa-file-excel mr-1"></i> 1. Data
+                            </button>
+                            <button type="button" onclick="switchTab('layout')" id="tab-btn-layout" class="py-3 px-2 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer">
+                                <i class="fa-solid fa-align-center mr-1"></i> 2. Isi Label
+                            </button>
+                            <button type="button" onclick="switchTab('calibrate')" id="tab-btn-calibrate" class="py-3 px-2 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer">
+                                <i class="fa-solid fa-ruler-combined mr-1"></i> 3. Kalibrasi
+                            </button>
+                        </div>
+
+                        <!-- TAB 1: IMPORT & KELOLA DATA -->
+                        <div id="tab-panel-data" class="p-4 sm:p-5 space-y-4">
+                            <!-- Dropzone Upload File -->
+                            <div id="dropzone" onclick="document.getElementById('file-input').click()" class="border-2 border-dashed border-blue-300 hover:border-blue-500 bg-blue-50/50 hover:bg-blue-50 rounded-xl p-5 text-center cursor-pointer transition">
+                                <input type="file" id="file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileUpload(event)">
+                                <div class="w-11 h-11 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-2">
+                                    <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+                                </div>
+                                <p class="text-sm font-semibold text-slate-800">Klik atau seret file Excel / CSV ke sini</p>
+                                <p class="text-xs text-slate-500 mt-1">Mendukung format <span class="font-medium">.xlsx, .xls, .csv</span></p>
+                            </div>
+
+                            <!-- Tombol Template & Paste Manual -->
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="downloadTemplateExcel()" class="flex-1 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-download text-blue-600"></i> Unduh Template Excel
+                                </button>
+                                <button type="button" onclick="togglePasteModal()" class="flex-1 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-paste text-emerald-600"></i> Paste dari Excel
+                                </button>
+                            </div>
+
+                            <!-- Kotak Paste Cepat (Tersembunyi Default) -->
+                            <div id="paste-box" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                                <label class="block text-xs font-semibold text-slate-700">Tempel (Ctrl+V) sel dari Excel/Spreadsheet (baris pertama = judul kolom):</label>
+                                <textarea id="paste-textarea" rows="4" placeholder="Nama&#9;Alamat&#9;Keterangan&#10;Budi Santoso&#9;Jakarta Selatan&#9;VIP" class="w-full p-2.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                                <div class="flex justify-end gap-2">
+                                    <button type="button" onclick="togglePasteModal()" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
+                                    <button type="button" onclick="processPastedData()" class="px-3 py-1.5 text-xs bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 cursor-pointer">Proses Data</button>
+                                </div>
+                            </div>
+
+                            <!-- Toolbar Tabel Data -->
+                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <div class="text-xs text-slate-600">
+                                    Terpilih: <span id="selected-count" class="font-bold text-blue-600">0</span> / <span id="total-count" class="font-semibold">0</span> baris
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="addManualRow()" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold transition cursor-pointer">
+                                        <i class="fa-solid fa-plus"></i> Baris
+                                    </button>
+                                    <button type="button" onclick="loadSampleData()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-medium transition cursor-pointer" title="Muat ulang contoh data">
+                                        <i class="fa-solid fa-rotate-left"></i> Contoh
+                                    </button>
+                                    <button type="button" onclick="clearAllData()" class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs font-medium transition cursor-pointer" title="Hapus semua data">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tabel Data Interaktif -->
+                            <div class="border border-slate-200 rounded-xl overflow-hidden max-h-72 overflow-y-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead id="data-table-head" class="bg-slate-100 text-slate-700 sticky top-0 z-10 border-b border-slate-200">
+                                    </thead>
+                                    <tbody id="data-table-body" class="divide-y divide-slate-100 bg-white">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: PEMETAAN KOLOM & FORMAT ISI LABEL -->
+                        <div id="tab-panel-layout" class="hidden p-4 sm:p-5 space-y-4">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Pemetaan Kolom ke Baris Label</h3>
+                                <p class="text-xs text-slate-500 mb-3">Pilih kolom Excel yang akan ditampilkan pada setiap baris di dalam stiker:</p>
+
+                                <div class="space-y-3">
+                                    <!-- Baris 1 -->
+                                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-bold text-slate-700">Baris 1 (Utama / Nama)</span>
+                                            <div class="flex items-center gap-2">
+                                                <label class="text-xs text-slate-500">Ukuran:</label>
+                                                <input type="number" id="line1-size" value="11" min="6" max="24" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
+                                                <button type="button" id="line1-bold" onclick="toggleStyle('line1', 'bold')" class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer">B</button>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <input type="text" id="line1-prefix" placeholder="Awalan (mis: Yth.)" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                                            <select id="line1-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Baris 2 -->
+                                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-bold text-slate-700">Baris 2 (Penghubung / Jabatan)</span>
+                                            <div class="flex items-center gap-2">
+                                                <label class="text-xs text-slate-500">Ukuran:</label>
+                                                <input type="number" id="line2-size" value="9.5" min="6" max="24" step="0.5" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
+                                                <button type="button" id="line2-italic" onclick="toggleStyle('line2', 'italic')" class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs italic font-serif cursor-pointer">I</button>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <input type="text" id="line2-prefix" value="di " placeholder="Awalan (mis: di )" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                                            <select id="line2-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Baris 3 -->
+                                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-bold text-slate-700">Baris 3 (Alamat / Kota)</span>
+                                            <div class="flex items-center gap-2">
+                                                <label class="text-xs text-slate-500">Ukuran:</label>
+                                                <input type="number" id="line3-size" value="9.5" min="6" max="24" step="0.5" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
+                                                <button type="button" id="line3-bold" onclick="toggleStyle('line3', 'bold')" class="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">B</button>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <input type="text" id="line3-prefix" placeholder="Awalan" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                                            <select id="line3-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Baris 4 (Opsional) -->
+                                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-bold text-slate-700">Baris 4 (Catatan / Kode)</span>
+                                            <div class="flex items-center gap-2">
+                                                <label class="text-xs text-slate-500">Ukuran:</label>
+                                                <input type="number" id="line4-size" value="8.5" min="6" max="24" step="0.5" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <input type="text" id="line4-prefix" placeholder="Awalan" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                                            <select id="line4-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Perataan & Posisi Mulai -->
+                            <div class="pt-3 border-t border-slate-200 grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Perataan Teks</label>
+                                    <select id="text-align" onchange="renderSheets()" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+                                        <option value="center" selected>Rata Tengah (Center)</option>
+                                        <option value="left">Rata Kiri (Left)</option>
+                                        <option value="right">Rata Kanan (Right)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mulai di Stiker Ke-</label>
+                                    <input type="number" id="start-position" value="1" min="1" max="12" onchange="renderSheets()" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white" title="Berguna jika lembar stiker sudah terpakai sebagian">
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-1">
+                                <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                                    <input type="checkbox" id="wrap-long-text" checked onchange="renderSheets()" class="rounded text-blue-600">
+                                    <span>Bungkus teks panjang (maks 2 baris)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: KALIBRASI UKURAN & MARGIN (MM) -->
+                        <div id="tab-panel-calibrate" class="hidden p-4 sm:p-5 space-y-4">
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 flex gap-2.5">
+                                <i class="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
+                                <div>
+                                    <p class="font-semibold">Tips Kalibrasi Printer:</p>
+                                    <p class="mt-0.5 text-amber-700">Saat print, pastikan skala disetel ke <strong>100% / Actual Size</strong> (jangan <em>Fit to Page</em>). Gunakan kertas HVS biasa terlebih dahulu untuk tes posisi.</p>
+                                </div>
+                            </div>
+
+                            <!-- Pilihan Ukuran Kertas Cetak -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Ukuran Kertas di Pengaturan Printer</label>
+                                <select id="paper-mode" onchange="applyPaperMode()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-medium">
+                                    <option value="sheet" selected>Ukuran Lembar Stiker Asli (Custom Paper)</option>
+                                    <option value="a4">Kertas A4 (210 × 297 mm) - Tempel di Kiri Atas</option>
+                                </select>
+                            </div>
+
+                            <!-- Dimensi Stiker & Margin -->
+                            <div class="grid grid-cols-2 gap-3 text-xs">
+                                <div>
+                                    <label class="block text-slate-600 mb-1">Lebar Label (mm)</label>
+                                    <input type="number" id="cal-label-w" step="0.5" onchange="updateCalibration()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-600 mb-1">Tinggi Label (mm)</label>
+                                    <input type="number" id="cal-label-h" step="0.5" onchange="updateCalibration()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-600 mb-1">Margin Atas (mm)</label>
+                                    <input type="number" id="cal-margin-top" step="0.5" onchange="updateCalibration()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-600 mb-1">Margin Kiri (mm)</label>
+                                    <input type="number" id="cal-margin-left" step="0.5" onchange="updateCalibration()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-600 mb-1">Jarak Horizontal (mm)</label>
+                                    <input type="number" id="cal-gap-x" step="0.5" onchange="updateCalibration()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-600 mb-1">Jarak Vertikal (mm)</label>
+                                    <input type="number" id="cal-gap-y" step="0.5" onchange="updateCalibration()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                                </div>
+                            </div>
+
+                            <!-- Opsi Cetak Garis Bantu -->
+                            <div class="pt-2 border-t border-slate-100 space-y-2">
+                                <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                                    <input type="checkbox" id="print-borders" onchange="togglePrintBorder()" class="rounded text-blue-600">
+                                    <span>Cetak garis kotak stiker (untuk tes print di HVS)</span>
+                                </label>
+                                <button type="button" onclick="resetPresetCalibration()" class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition cursor-pointer">
+                                    <i class="fa-solid fa-arrows-rotate mr-1"></i> Reset ke Ukuran Standar Pabrik
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- PANEL KANAN: PRATINJAU LEMBAR STIKER (REAL-SIZE MM) -->
+                <div class="lg:col-span-7">
+                    <!-- Info Bar Pratinjau -->
+                    <div class="no-print bg-white rounded-2xl shadow-xs border border-slate-200 px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm">
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold" id="preview-badge-type">Tom &amp; Jerry No. 103</span>
+                            <span class="text-slate-600" id="preview-badge-spec">3 Kolom × 4 Baris (12 label/lembar)</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs text-slate-600">
+                            <span>Total: <strong id="preview-total-sheets" class="text-slate-900">1</strong> lembar</span>
+                            <div class="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
+                                <button type="button" onclick="changeZoom(-0.1)" class="w-6 h-6 rounded hover:bg-white flex items-center justify-center cursor-pointer" title="Perkecil">
+                                    <i class="fa-solid fa-minus text-[10px]"></i>
+                                </button>
+                                <span id="zoom-label" class="px-1.5 font-semibold text-[11px]">90%</span>
+                                <button type="button" onclick="changeZoom(0.1)" class="w-6 h-6 rounded hover:bg-white flex items-center justify-center cursor-pointer" title="Perbesar">
+                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Wrapper Pratinjau -->
+                    <div id="preview-scroll-wrapper" class="overflow-x-auto pb-8">
+                        <div id="sheets-container" class="origin-top transition-transform duration-150">
+                            <!-- Lembar stiker dirender secara dinamis di sini -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL PILIHAN CETAK & EXPORT PDF SIAP CETAK -->
+    <div id="print-options-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                        <i class="fa-solid fa-print"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold">Pilih Metode Cetak Label</h3>
+                        <p class="text-[11px] text-slate-300" id="modal-print-subtitle">Tom &amp; Jerry No. 103 • 100% Presisi Milimeter</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePrintOptionsModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-3">
+                <!-- Opsi 1: Simpan / Unduh PDF Siap Cetak -->
+                <button type="button" onclick="closePrintOptionsModal(); downloadLabelsPDF();" class="w-full text-left p-4 rounded-xl border-2 border-amber-200 bg-amber-50/70 hover:bg-amber-50 hover:border-amber-400 transition flex items-start gap-3.5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition">
+                        <i class="fa-solid fa-file-pdf text-lg"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-bold text-slate-900">1. Simpan / Unduh PDF Siap Cetak</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-200/80 text-amber-900 rounded-md">Direkomendasikan</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            Menghasilkan file <strong>.PDF presisi milimeter (mm)</strong> menggunakan jsPDF. Dijamin 100% berhasil di browser maupun sandboxed iframe tanpa terpotong margin.
+                        </p>
+                    </div>
+                </button>
+
+                <!-- Opsi 2: Buka Jendela Cetak (Tab Baru) -->
+                <button type="button" onclick="closePrintOptionsModal(); openPrintWindow();" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-blue-50/50 hover:border-blue-400 transition flex items-start gap-3.5 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition">
+                        <i class="fa-solid fa-up-right-from-square text-base"></i>
+                    </div>
+                    <div class="flex-1">
+                        <span class="text-sm font-bold text-slate-900 block">2. Buka Jendela Cetak (Tab Baru)</span>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            Membuka lembar stiker murni di <strong>Tab Baru</strong> browser dan otomatis memicu dialog printer tanpa gangguan elemen menu aplikasi.
+                        </p>
+                    </div>
+                </button>
+
+                <!-- Opsi 3: Print Langsung di Halaman Ini -->
+                <button type="button" onclick="closePrintOptionsModal(); triggerDirectPrint();" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:bg-emerald-50/50 hover:border-emerald-300 transition flex items-center gap-3 cursor-pointer">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-print text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <span class="text-xs sm:text-sm font-semibold text-slate-800 block">3. Print Langsung dari Halaman Ini</span>
+                        <span class="text-[11px] text-slate-500">Cocok jika dibuka langsung sebagai file HTML lokal</span>
+                    </div>
+                </button>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+                <span><i class="fa-solid fa-circle-info text-blue-500 mr-1"></i> Atur skala printer ke <strong>100% / Actual Size</strong></span>
+                <button type="button" onclick="closePrintOptionsModal()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold cursor-pointer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTAINER KHUSUS CETAK BERSIH (DI LUAR APP-ROOT) -->
+    <div id="print-root"></div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // =========================================================================
+        // 0. SISTEM AUTENTIKASI LOGIN
+        // =========================================================================
+        const AUTH_CREDENTIALS = {
+            username: 'chalonkbasket86',
+            password: 'Farez2017'
+        };
+        const AUTH_SESSION_KEY = 'tj_labelprint_auth_v1';
+        let memoryAuthState = false;
+
+        function getAuthState() {
+            try {
+                if (sessionStorage.getItem(AUTH_SESSION_KEY) === 'true') {
+                    return true;
+                }
+            } catch (e) {
+                // Fallback ke memoryAuthState jika sessionStorage dibatasi
+            }
+            return memoryAuthState;
+        }
+
+        function setAuthState(val) {
+            memoryAuthState = val;
+            try {
+                if (val) {
+                    sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+                } else {
+                    sessionStorage.removeItem(AUTH_SESSION_KEY);
+                }
+            } catch (e) {
+                // Abaikan jika sessionStorage dibatasi sandbox iframe
+            }
+        }
+
+        function checkAuthStatus() {
+            const isLoggedIn = getAuthState();
+            const loginScreen = document.getElementById('login-screen');
+            const appRoot = document.getElementById('app-root');
+
+            if (isLoggedIn) {
+                if (loginScreen) loginScreen.classList.add('hidden');
+                if (appRoot) appRoot.classList.remove('hidden');
+            } else {
+                if (loginScreen) loginScreen.classList.remove('hidden');
+                if (appRoot) appRoot.classList.add('hidden');
+                setTimeout(() => {
+                    const userInput = document.getElementById('login-username');
+                    if (userInput) userInput.focus();
+                }, 100);
+            }
+        }
+
+        function handleLogin(event) {
+            if (event) event.preventDefault();
+            const usernameInput = document.getElementById('login-username').value.trim();
+            const passwordInput = document.getElementById('login-password').value;
+            const errorBox = document.getElementById('login-error-box');
+            const errorText = document.getElementById('login-error-text');
+
+            if (usernameInput === AUTH_CREDENTIALS.username && passwordInput === AUTH_CREDENTIALS.password) {
+                errorBox.classList.add('hidden');
+                setAuthState(true);
+                document.getElementById('login-form').reset();
+                checkAuthStatus();
+                renderSheets();
+                showToast(`Selamat datang kembali, ${AUTH_CREDENTIALS.username}!`, 'success');
+            } else {
+                errorText.textContent = 'Username atau Password tidak sesuai. Silakan periksa kembali.';
+                errorBox.classList.remove('hidden');
+                document.getElementById('login-password').value = '';
+                document.getElementById('login-password').focus();
+            }
+        }
+
+        function handleLogout() {
+            setAuthState(false);
+            checkAuthStatus();
+        }
+
+        function togglePasswordVisibility() {
+            const pwdInput = document.getElementById('login-password');
+            const icon = document.getElementById('toggle-pwd-icon');
+            if (!pwdInput || !icon) return;
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                pwdInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // =========================================================================
+        // 1. KONFIGURASI PRESET TOM & JERRY (DIMENSI PRESISI DALAM MILIMETER)
+        // =========================================================================
+        const TJ_PRESETS = {
+            '103': {
+                name: 'Tom & Jerry No. 103',
+                cols: 3,
+                rows: 4,
+                perSheet: 12,
+                sheetW: 204,
+                sheetH: 142,
+                labelW: 64,
+                labelH: 32,
+                marginTop: 4,
+                marginLeft: 3,
+                gapX: 3,
+                gapY: 2
+            },
+            '107': {
+                name: 'Tom & Jerry No. 107',
+                cols: 3,
+                rows: 10,
+                perSheet: 30,
+                sheetW: 162,
+                sheetH: 204,
+                labelW: 50,
+                labelH: 18,
+                marginTop: 3,
+                marginLeft: 3,
+                gapX: 3,
+                gapY: 2
+            },
+            '121': {
+                name: 'Tom & Jerry No. 121',
+                cols: 2,
+                rows: 5,
+                perSheet: 10,
+                sheetW: 162,
+                sheetH: 204,
+                labelW: 75,
+                labelH: 38,
+                marginTop: 3,
+                marginLeft: 4.5,
+                gapX: 3,
+                gapY: 2
+            },
+            '126': {
+                name: 'Tom & Jerry No. 126',
+                cols: 2,
+                rows: 5,
+                perSheet: 10,
+                sheetW: 208,
+                sheetH: 186,
+                labelW: 99,
+                labelH: 34,
+                marginTop: 4,
+                marginLeft: 3.5,
+                gapX: 3,
+                gapY: 2
+            }
+        };
+
+        // State Aplikasi
+        let currentPresetKey = '103';
+        let config = { ...TJ_PRESETS['103'] };
+        let previewZoom = 0.9;
+
+        // Style per baris label
+        let lineStyles = {
+            line1: { bold: true, italic: false },
+            line2: { bold: false, italic: true },
+            line3: { bold: false, italic: false },
+            line4: { bold: false, italic: false }
+        };
+
+        // Data Kolom & Baris
+        let columns = ['Nama', 'Alamat', 'Kota', 'Keterangan'];
+        let rowsData = [
+            { selected: true, Nama: 'Bpk. Ahmad Fauzi & Keluarga', Alamat: 'Jl. Merdeka No. 45', Kota: 'Jakarta Pusat', Keterangan: '' },
+            { selected: true, Nama: 'Ibu Siti Rahmawati', Alamat: 'Komp. Griya Asri Blok B2', Kota: 'Bandung', Keterangan: '' },
+            { selected: true, Nama: 'Dr. Hendra Wijaya, Sp.PD', Alamat: 'Jl. Diponegoro No. 12', Kota: 'Surabaya', Keterangan: '' },
+            { selected: true, Nama: 'Kel. Besar Bpk. Bambang Sutrisno', Alamat: 'Perum Bukit Indah Kav. 8', Kota: 'Yogyakarta', Keterangan: '' },
+            { selected: true, Nama: 'Sdr. Rizky Pratama', Alamat: 'Jl. Sudirman No. 88', Kota: 'Semarang', Keterangan: '' },
+            { selected: true, Nama: 'Ibu Hj. Nurhayati', Alamat: 'Jl. Ahmad Yani No. 102', Kota: 'Medan', Keterangan: '' },
+            { selected: true, Nama: 'Bpk. Dimas Anggara', Alamat: 'Jl. Gatot Subroto No. 19', Kota: 'Denpasar', Keterangan: '' },
+            { selected: true, Nama: 'Sdri. Putri Maharani', Alamat: 'Jl. Pemuda No. 33', Kota: 'Malang', Keterangan: '' },
+            { selected: true, Nama: 'Bpk. Irwan Setiawan', Alamat: 'Jl. Pahlawan No. 7', Kota: 'Makassar', Keterangan: '' },
+            { selected: true, Nama: 'Ibu Kartika Dewi', Alamat: 'Jl. Kartini No. 21', Kota: 'Solo', Keterangan: '' },
+            { selected: true, Nama: 'Bpk. Agus Salim', Alamat: 'Jl. Veteran No. 54', Kota: 'Palembang', Keterangan: '' },
+            { selected: true, Nama: 'Kel. Bpk. Eko Prasetyo', Alamat: 'Jl. Cendrawasih No. 14', Kota: 'Bogor', Keterangan: '' }
+        ];
+
+        // =========================================================================
+        // 2. INISIALISASI & NAVIGASI TAB
+        // =========================================================================
+        window.onload = function () {
+            checkAuthStatus();
+            document.body.classList.add('hide-border-on-print');
+            loadPresetToCalibration('103');
+            populateColumnDropdowns();
+            renderDataTable();
+            renderSheets();
+        };
+
+        function switchTab(tabName) {
+            ['data', 'layout', 'calibrate'].forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const panel = document.getElementById(`tab-panel-${t}`);
+                if (!btn || !panel) return;
+                if (t === tabName) {
+                    btn.className = 'py-3 px-2 text-center border-b-2 border-blue-600 text-blue-600 bg-white transition cursor-pointer';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'py-3 px-2 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${bgColors[type] || bgColors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // =========================================================================
+        // 3. PRESET & KALIBRASI TOM & JERRY
+        // =========================================================================
+        function selectPreset(presetKey) {
+            currentPresetKey = presetKey;
+            ['103', '107', '121', '126'].forEach(key => {
+                const btn = document.getElementById(`btn-preset-${key}`);
+                if (!btn) return;
+                if (key === presetKey) {
+                    btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-blue-600 text-white shadow-xs';
+                } else {
+                    btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
+                }
+            });
+
+            loadPresetToCalibration(presetKey);
+            const startInput = document.getElementById('start-position');
+            startInput.max = config.perSheet;
+            if (parseInt(startInput.value) > config.perSheet) {
+                startInput.value = 1;
+            }
+            renderSheets();
+            showToast(`Beralih ke ${config.name}`, 'info');
+        }
+
+        function loadPresetToCalibration(presetKey) {
+            config = { ...TJ_PRESETS[presetKey] };
+            document.getElementById('cal-label-w').value = config.labelW;
+            document.getElementById('cal-label-h').value = config.labelH;
+            document.getElementById('cal-margin-top').value = config.marginTop;
+            document.getElementById('cal-margin-left').value = config.marginLeft;
+            document.getElementById('cal-gap-x').value = config.gapX;
+            document.getElementById('cal-gap-y').value = config.gapY;
+            updateDynamicPageCSS();
+        }
+
+        function resetPresetCalibration() {
+            loadPresetToCalibration(currentPresetKey);
+            renderSheets();
+            showToast('Kalibrasi dikembalikan ke ukuran standar pabrik.', 'success');
+        }
+
+        function updateCalibration() {
+            config.labelW = parseFloat(document.getElementById('cal-label-w').value) || config.labelW;
+            config.labelH = parseFloat(document.getElementById('cal-label-h').value) || config.labelH;
+            config.marginTop = parseFloat(document.getElementById('cal-margin-top').value) || 0;
+            config.marginLeft = parseFloat(document.getElementById('cal-margin-left').value) || 0;
+            config.gapX = parseFloat(document.getElementById('cal-gap-x').value) || 0;
+            config.gapY = parseFloat(document.getElementById('cal-gap-y').value) || 0;
+            updateDynamicPageCSS();
+            renderSheets();
+        }
+
+        function applyPaperMode() {
+            updateDynamicPageCSS();
+            renderSheets();
+        }
+
+        function updateDynamicPageCSS() {
+            const paperMode = document.getElementById('paper-mode').value;
+            const styleTag = document.getElementById('dynamic-page-style');
+            const w = paperMode === 'a4' ? 210 : config.sheetW;
+            const h = paperMode === 'a4' ? 297 : config.sheetH;
+
+            styleTag.innerHTML = `
+                @media print {
+                    @page {
+                        size: ${w}mm ${h}mm;
+                        margin: 0mm;
+                    }
+                }
+            `;
+        }
+
+        function togglePrintBorder() {
+            const showBorder = document.getElementById('print-borders').checked;
+            if (showBorder) {
+                document.body.classList.remove('hide-border-on-print');
+                document.body.classList.add('show-border-on-print');
+            } else {
+                document.body.classList.remove('show-border-on-print');
+                document.body.classList.add('hide-border-on-print');
+            }
+        }
+
+        function changeZoom(delta) {
+            previewZoom = Math.min(1.4, Math.max(0.5, +(previewZoom + delta).toFixed(1)));
+            document.getElementById('zoom-label').textContent = `${Math.round(previewZoom * 100)}%`;
+            document.getElementById('sheets-container').style.transform = `scale(${previewZoom})`;
+        }
+
+        // =========================================================================
+        // 4. IMPORT EXCEL / CSV, TEMPLATE & PASTE DATA
+        // =========================================================================
+        const dropzone = document.getElementById('dropzone');
+        if (dropzone) {
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('border-blue-600', 'bg-blue-100/60');
+            });
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('border-blue-600', 'bg-blue-100/60');
+            });
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-blue-600', 'bg-blue-100/60');
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    processUploadedFile(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processUploadedFile(file);
+            }
+            event.target.value = '';
+        }
+
+        function processUploadedFile(file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+                    if (!jsonRows || jsonRows.length === 0) {
+                        showToast('File kosong atau format tidak terbaca.', 'error');
+                        return;
+                    }
+
+                    const detectedCols = Object.keys(jsonRows[0]).filter(k => !k.startsWith('__EMPTY'));
+                    if (detectedCols.length === 0) {
+                        showToast('Header kolom tidak ditemukan pada baris pertama.', 'error');
+                        return;
+                    }
+
+                    columns = detectedCols;
+                    rowsData = jsonRows.map(r => {
+                        const obj = { selected: true };
+                        columns.forEach(c => {
+                            obj[c] = r[c] !== undefined && r[c] !== null ? String(r[c]).trim() : '';
+                        });
+                        return obj;
+                    });
+
+                    populateColumnDropdowns();
+                    renderDataTable();
+                    renderSheets();
+                    showToast(`Berhasil mengimpor ${rowsData.length} baris data!`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membaca file. Pastikan format .xlsx, .xls, atau .csv valid.', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function downloadTemplateExcel() {
+            const sampleRows = [
+                { Nama: 'Bpk. Ahmad Fauzi & Keluarga', Alamat: 'Jl. Merdeka No. 45', Kota: 'Jakarta Pusat', Keterangan: '' },
+                { Nama: 'Ibu Siti Rahmawati', Alamat: 'Komp. Griya Asri Blok B2', Kota: 'Bandung', Keterangan: '' },
+                { Nama: 'Dr. Hendra Wijaya, Sp.PD', Alamat: 'Jl. Diponegoro No. 12', Kota: 'Surabaya', Keterangan: '' }
+            ];
+            const ws = XLSX.utils.json_to_sheet(sampleRows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'DataLabel');
+            XLSX.writeFile(wb, 'Template_Label_TomAndJerry.xlsx');
+            showToast('Template Excel berhasil diunduh.', 'success');
+        }
+
+        function togglePasteModal() {
+            const box = document.getElementById('paste-box');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                document.getElementById('paste-textarea').focus();
+            }
+        }
+
+        function processPastedData() {
+            const raw = document.getElementById('paste-textarea').value.trim();
+            if (!raw) {
+                showToast('Silakan tempel data terlebih dahulu.', 'error');
+                return;
+            }
+            const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+            if (lines.length < 2) {
+                showToast('Minimal harus ada 1 baris judul kolom dan 1 baris data.', 'error');
+                return;
+            }
+
+            const delimiter = lines[0].includes('\t') ? '\t' : ',';
+            const headers = lines[0].split(delimiter).map((h, i) => h.trim() || `Kolom_${i + 1}`);
+
+            const parsedRows = [];
+            for (let i = 1; i < lines.length; i++) {
+                const cells = lines[i].split(delimiter);
+                const rowObj = { selected: true };
+                headers.forEach((h, idx) => {
+                    rowObj[h] = cells[idx] ? cells[idx].trim() : '';
+                });
+                parsedRows.push(rowObj);
+            }
+
+            columns = headers;
+            rowsData = parsedRows;
+            document.getElementById('paste-textarea').value = '';
+            togglePasteModal();
+            populateColumnDropdowns();
+            renderDataTable();
+            renderSheets();
+            showToast(`Berhasil memuat ${rowsData.length} baris dari clipboard!`, 'success');
+        }
+
+        // =========================================================================
+        // 5. TABEL DATA INTERAKTIF
+        // =========================================================================
+        function renderDataTable() {
+            const thead = document.getElementById('data-table-head');
+            const tbody = document.getElementById('data-table-body');
+            const allSelected = rowsData.length > 0 && rowsData.every(r => r.selected);
+
+            let headHTML = `<tr>
+                <th class="p-2 w-8 text-center">
+                    <input type="checkbox" ${allSelected ? 'checked' : ''} onchange="toggleSelectAll(this.checked)" class="rounded text-blue-600 cursor-pointer">
+                </th>
+                <th class="p-2 w-8 text-center text-slate-400">#</th>`;
+
+            columns.forEach(col => {
+                headHTML += `<th class="p-2 font-semibold whitespace-nowrap">${escapeHTML(col)}</th>`;
+            });
+            headHTML += `<th class="p-2 w-8 text-center"></th></tr>`;
+            thead.innerHTML = headHTML;
+
+            if (rowsData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${columns.length + 3}" class="p-6 text-center text-slate-400">Belum ada data. Silakan impor file Excel/CSV atau tambah baris manual.</td></tr>`;
+            } else {
+                let bodyHTML = '';
+                rowsData.forEach((row, idx) => {
+                    bodyHTML += `<tr class="${row.selected ? 'bg-white' : 'bg-slate-50 opacity-60'} hover:bg-blue-50/40">
+                        <td class="p-2 text-center">
+                            <input type="checkbox" ${row.selected ? 'checked' : ''} onchange="toggleRowSelect(${idx}, this.checked)" class="rounded text-blue-600 cursor-pointer">
+                        </td>
+                        <td class="p-2 text-center text-slate-400 font-mono">${idx + 1}</td>`;
+
+                    columns.forEach(col => {
+                        bodyHTML += `<td class="p-1.5">
+                            <input type="text" value="${escapeAttr(row[col] || '')}" oninput="updateCellData(${idx}, '${escapeAttr(col)}', this.value)"
+                                class="w-full px-1.5 py-1 text-xs bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 focus:bg-white rounded outline-none">
+                        </td>`;
+                    });
+
+                    bodyHTML += `<td class="p-1.5 text-center">
+                        <button type="button" onclick="deleteRow(${idx})" class="text-slate-400 hover:text-red-500 p-1 cursor-pointer" title="Hapus baris">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </td></tr>`;
+                });
+                tbody.innerHTML = bodyHTML;
+            }
+
+            updateCounters();
+        }
+
+        function toggleSelectAll(checked) {
+            rowsData.forEach(r => r.selected = checked);
+            renderDataTable();
+            renderSheets();
+        }
+
+        function toggleRowSelect(idx, checked) {
+            rowsData[idx].selected = checked;
+            updateCounters();
+            renderSheets();
+        }
+
+        function updateCellData(idx, col, val) {
+            rowsData[idx][col] = val;
+            renderSheets();
+        }
+
+        function addManualRow() {
+            const newRow = { selected: true };
+            columns.forEach((c, i) => {
+                newRow[c] = i === 0 ? 'Nama Penerima Baru' : '';
+            });
+            rowsData.push(newRow);
+            renderDataTable();
+            renderSheets();
+        }
+
+        function deleteRow(idx) {
+            rowsData.splice(idx, 1);
+            renderDataTable();
+            renderSheets();
+        }
+
+        function clearAllData() {
+            rowsData = [];
+            renderDataTable();
+            renderSheets();
+            showToast('Semua baris data telah dikosongkan.', 'info');
+        }
+
+        function loadSampleData() {
+            columns = ['Nama', 'Alamat', 'Kota', 'Keterangan'];
+            rowsData = [
+                { selected: true, Nama: 'Bpk. Ahmad Fauzi & Keluarga', Alamat: 'Jl. Merdeka No. 45', Kota: 'Jakarta Pusat', Keterangan: '' },
+                { selected: true, Nama: 'Ibu Siti Rahmawati', Alamat: 'Komp. Griya Asri Blok B2', Kota: 'Bandung', Keterangan: '' },
+                { selected: true, Nama: 'Dr. Hendra Wijaya, Sp.PD', Alamat: 'Jl. Diponegoro No. 12', Kota: 'Surabaya', Keterangan: '' },
+                { selected: true, Nama: 'Kel. Besar Bpk. Bambang Sutrisno', Alamat: 'Perum Bukit Indah Kav. 8', Kota: 'Yogyakarta', Keterangan: '' },
+                { selected: true, Nama: 'Sdr. Rizky Pratama', Alamat: 'Jl. Sudirman No. 88', Kota: 'Semarang', Keterangan: '' },
+                { selected: true, Nama: 'Ibu Hj. Nurhayati', Alamat: 'Jl. Ahmad Yani No. 102', Kota: 'Medan', Keterangan: '' }
+            ];
+            populateColumnDropdowns();
+            renderDataTable();
+            renderSheets();
+            showToast('Contoh data dimuat kembali.', 'info');
+        }
+
+        function updateCounters() {
+            const selectedCount = rowsData.filter(r => r.selected).length;
+            document.getElementById('selected-count').textContent = selectedCount;
+            document.getElementById('total-count').textContent = rowsData.length;
+        }
+
+        // =========================================================================
+        // 6. PEMETAAN KOLOM & STYLING BARIS
+        // =========================================================================
+        function populateColumnDropdowns() {
+            const selects = ['line1-col', 'line2-col', 'line3-col', 'line4-col'];
+            selects.forEach((selId, lineIdx) => {
+                const selectEl = document.getElementById(selId);
+                let optionsHTML = `<option value="">-- Tidak Ditampilkan --</option>`;
+                columns.forEach(col => {
+                    optionsHTML += `<option value="${escapeAttr(col)}">${escapeHTML(col)}</option>`;
+                });
+                selectEl.innerHTML = optionsHTML;
+
+                if (columns[lineIdx]) {
+                    selectEl.value = columns[lineIdx];
+                } else {
+                    selectEl.value = '';
+                }
+            });
+        }
+
+        function toggleStyle(lineKey, styleType) {
+            lineStyles[lineKey][styleType] = !lineStyles[lineKey][styleType];
+            const btn = document.getElementById(`${lineKey}-${styleType}`);
+            if (lineStyles[lineKey][styleType]) {
+                btn.classList.remove('bg-slate-200', 'text-slate-700');
+                btn.classList.add('bg-blue-600', 'text-white');
+            } else {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-slate-200', 'text-slate-700');
+            }
+            renderSheets();
+        }
+
+        // =========================================================================
+        // 7. RENDER LEMBAR STIKER TOM & JERRY
+        // =========================================================================
+        function getLabelLinesConfig() {
+            return [
+                {
+                    col: document.getElementById('line1-col').value,
+                    prefix: document.getElementById('line1-prefix').value,
+                    size: parseFloat(document.getElementById('line1-size').value) || 11,
+                    bold: lineStyles.line1.bold,
+                    italic: lineStyles.line1.italic
+                },
+                {
+                    col: document.getElementById('line2-col').value,
+                    prefix: document.getElementById('line2-prefix').value,
+                    size: parseFloat(document.getElementById('line2-size').value) || 9.5,
+                    bold: lineStyles.line2.bold,
+                    italic: lineStyles.line2.italic
+                },
+                {
+                    col: document.getElementById('line3-col').value,
+                    prefix: document.getElementById('line3-prefix').value,
+                    size: parseFloat(document.getElementById('line3-size').value) || 9.5,
+                    bold: lineStyles.line3.bold,
+                    italic: lineStyles.line3.italic
+                },
+                {
+                    col: document.getElementById('line4-col').value,
+                    prefix: document.getElementById('line4-prefix').value,
+                    size: parseFloat(document.getElementById('line4-size').value) || 8.5,
+                    bold: lineStyles.line4.bold,
+                    italic: lineStyles.line4.italic
+                }
+            ];
+        }
+
+        function renderSheets() {
+            const container = document.getElementById('sheets-container');
+            const activeRows = rowsData.filter(r => r.selected);
+            const startPos = Math.max(1, Math.min(config.perSheet, parseInt(document.getElementById('start-position').value) || 1));
+            const skipSlots = startPos - 1;
+
+            const totalSlotsNeeded = skipSlots + activeRows.length;
+            const totalSheets = Math.max(1, Math.ceil(totalSlotsNeeded / config.perSheet));
+
+            document.getElementById('preview-badge-type').textContent = config.name;
+            document.getElementById('preview-badge-spec').textContent = `${config.cols} Kolom × ${config.rows} Baris (${config.perSheet} label/lembar)`;
+            document.getElementById('preview-total-sheets').textContent = totalSheets;
+
+            const paperMode = document.getElementById('paper-mode').value;
+            const renderSheetW = paperMode === 'a4' ? 210 : config.sheetW;
+            const renderSheetH = paperMode === 'a4' ? 297 : config.sheetH;
+
+            const textAlign = document.getElementById('text-align').value;
+            const wrapLongText = document.getElementById('wrap-long-text').checked;
+            const linesCfg = getLabelLinesConfig();
+
+            let allSheetsHTML = '';
+            let dataPointer = 0;
+
+            for (let s = 0; s < totalSheets; s++) {
+                let labelsHTML = '';
+
+                for (let slot = 0; slot < config.perSheet; slot++) {
+                    const globalSlotIndex = s * config.perSheet + slot;
+                    const slotNumberOnSheet = slot + 1;
+
+                    if (globalSlotIndex < skipSlots) {
+                        labelsHTML += `
+                            <div class="tj-label is-skipped" style="width: ${config.labelW}mm; height: ${config.labelH}mm; padding: 2mm 3mm;">
+                                <span class="tj-label-badge">#${slotNumberOnSheet} (Kosong)</span>
+                            </div>
+                        `;
+                    } else if (dataPointer < activeRows.length) {
+                        const rowItem = activeRows[dataPointer];
+                        dataPointer++;
+
+                        let innerLinesHTML = '';
+                        linesCfg.forEach(lc => {
+                            if (lc.col && rowItem[lc.col] !== undefined && String(rowItem[lc.col]).trim() !== '') {
+                                const fullText = `${lc.prefix}${rowItem[lc.col]}`;
+                                innerLinesHTML += `
+                                    <div class="tj-line ${wrapLongText ? 'wrap-text' : ''}"
+                                         style="font-size: ${lc.size}pt;
+                                                font-weight: ${lc.bold ? '700' : '400'};
+                                                font-style: ${lc.italic ? 'italic' : 'normal'};
+                                                text-align: ${textAlign};">
+                                        ${escapeHTML(fullText)}
+                                    </div>
+                                `;
+                            }
+                        });
+
+                        labelsHTML += `
+                            <div class="tj-label" style="width: ${config.labelW}mm; height: ${config.labelH}mm; padding: 2mm 3.5mm; align-items: ${textAlign === 'center' ? 'center' : textAlign === 'right' ? 'flex-end' : 'flex-start'};">
+                                <span class="tj-label-badge">#${slotNumberOnSheet}</span>
+                                ${innerLinesHTML}
+                            </div>
+                        `;
+                    } else {
+                        labelsHTML += `
+                            <div class="tj-label" style="width: ${config.labelW}mm; height: ${config.labelH}mm; padding: 2mm 3mm;">
+                                <span class="tj-label-badge">#${slotNumberOnSheet}</span>
+                            </div>
+                        `;
+                    }
+                }
+
+                allSheetsHTML += `
+                    <div class="tj-sheet" style="width: ${renderSheetW}mm; height: ${renderSheetH}mm; padding-top: ${config.marginTop}mm; padding-left: ${config.marginLeft}mm;">
+                        <div class="tj-grid" style="grid-template-columns: repeat(${config.cols}, ${config.labelW}mm); column-gap: ${config.gapX}mm; row-gap: ${config.gapY}mm;">
+                            ${labelsHTML}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = allSheetsHTML;
+            container.style.transform = `scale(${previewZoom})`;
+        }
+
+        // =========================================================================
+        // 8. FUNGSI CETAK (MODAL PILIHAN, DIRECT PRINT, TAB BARU BLOB, & PDF MM)
+        // =========================================================================
+        function openPrintOptionsModal() {
+            const activeRows = rowsData.filter(r => r.selected);
+            if (activeRows.length === 0) {
+                showToast('Pilih minimal 1 baris data untuk dicetak.', 'error');
+                return;
+            }
+            const paperMode = document.getElementById('paper-mode').value;
+            const w = paperMode === 'a4' ? 210 : config.sheetW;
+            const h = paperMode === 'a4' ? 297 : config.sheetH;
+            document.getElementById('modal-print-subtitle').textContent = `${config.name} • Ukuran Kertas ${w}mm × ${h}mm (${activeRows.length} label)`;
+            document.getElementById('print-options-modal').classList.remove('hidden');
+        }
+
+        function closePrintOptionsModal() {
+            document.getElementById('print-options-modal').classList.add('hidden');
+        }
+
+        function triggerDirectPrint() {
+            const activeRows = rowsData.filter(r => r.selected);
+            if (activeRows.length === 0) {
+                showToast('Pilih minimal 1 baris data untuk dicetak.', 'error');
+                return;
+            }
+
+            renderSheets();
+            updateDynamicPageCSS();
+
+            const sheetsContainer = document.getElementById('sheets-container');
+            const printRoot = document.getElementById('print-root');
+            printRoot.innerHTML = sheetsContainer.innerHTML;
+
+            setTimeout(() => {
+                try {
+                    window.focus();
+                    window.print();
+                } catch (err) {
+                    console.error('Direct print error:', err);
+                    showToast('Browser memblokir print langsung. Gunakan "Simpan / Unduh PDF" atau "Jendela Cetak (Tab Baru)".', 'error');
+                }
+            }, 150);
+        }
+
+        function openPrintWindow() {
+            const activeRows = rowsData.filter(r => r.selected);
+            if (activeRows.length === 0) {
+                showToast('Pilih minimal 1 baris data untuk dicetak.', 'error');
+                return;
+            }
+
+            renderSheets();
+            const sheetsHTML = document.getElementById('sheets-container').innerHTML;
+            const paperMode = document.getElementById('paper-mode').value;
+            const showBorder = document.getElementById('print-borders').checked;
+            const w = paperMode === 'a4' ? 210 : config.sheetW;
+            const h = paperMode === 'a4' ? 297 : config.sheetH;
+
+            const printDocumentHTML = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Jendela Cetak - ${config.name}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        @page {
+            size: ${w}mm ${h}mm;
+            margin: 0mm;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: #e2e8f0;
+        }
+        .toolbar {
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .toolbar button {
+            background: #10b981;
+            color: #fff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .toolbar button:hover {
+            background: #059669;
+        }
+        .tj-sheet {
+            background: #ffffff;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+        }
+        .tj-grid {
+            display: grid;
+        }
+        .tj-label {
+            border-radius: 2mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            border: ${showBorder ? '0.25mm solid #94a3b8' : '1px dashed #cbd5e1'};
+        }
+        .tj-label.is-skipped {
+            border-color: transparent;
+        }
+        .tj-label-badge {
+            display: none;
+        }
+        .tj-line {
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.25;
+        }
+        .tj-line.wrap-text {
+            white-space: normal;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        @media print {
+            body {
+                background: #ffffff;
+            }
+            .toolbar {
+                display: none !important;
+            }
+            .tj-sheet {
+                margin: 0 !important;
+                box-shadow: none !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            .tj-sheet:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            .tj-label {
+                border: ${showBorder ? '0.25mm solid #94a3b8' : 'none'} !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <span><strong>${config.name}</strong> (${w}mm × ${h}mm) — Pastikan skala printer <strong>100% / Actual Size</strong></span>
+        <button onclick="window.print()">Cetak Sekarang (Ctrl+P)</button>
+    </div>
+    ${sheetsHTML}
+    <script>
+        window.onload = function() {
+            setTimeout(function() { window.print(); }, 450);
+        };
+    <\/script>
+</body>
+</html>`;
+
+            try {
+                const blob = new Blob([printDocumentHTML], { type: 'text/html;charset=utf-8' });
+                const blobUrl = URL.createObjectURL(blob);
+                const printWin = window.open(blobUrl, '_blank');
+
+                if (!printWin) {
+                    URL.revokeObjectURL(blobUrl);
+                    showToast('Pop-up tab baru diblokir sandbox/browser. Silakan klik "Simpan / Unduh PDF".', 'error');
+                    return;
+                }
+                showToast('Jendela Cetak (Tab Baru) berhasil dibuka.', 'success');
+            } catch (err) {
+                console.error('Open print tab error:', err);
+                showToast('Tidak dapat membuka tab baru di lingkungan ini. Gunakan "Simpan / Unduh PDF".', 'error');
+            }
+        }
+
+        function downloadLabelsPDF() {
+            const activeRows = rowsData.filter(r => r.selected);
+            if (activeRows.length === 0) {
+                showToast('Pilih minimal 1 baris data untuk diekspor ke PDF.', 'error');
+                return;
+            }
+
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Library jsPDF belum siap. Silakan coba sesaat lagi.', 'error');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const paperMode = document.getElementById('paper-mode').value;
+            const pageW = paperMode === 'a4' ? 210 : config.sheetW;
+            const pageH = paperMode === 'a4' ? 297 : config.sheetH;
+            const orientation = pageW > pageH ? 'l' : 'p';
+
+            const doc = new jsPDF({
+                orientation: orientation,
+                unit: 'mm',
+                format: [pageW, pageH],
+                compress: true
+            });
+
+            const startPos = Math.max(1, Math.min(config.perSheet, parseInt(document.getElementById('start-position').value) || 1));
+            const skipSlots = startPos - 1;
+            const totalSlotsNeeded = skipSlots + activeRows.length;
+            const totalSheets = Math.max(1, Math.ceil(totalSlotsNeeded / config.perSheet));
+            const textAlign = document.getElementById('text-align').value;
+            const showBorder = document.getElementById('print-borders').checked;
+            const wrapLongText = document.getElementById('wrap-long-text').checked;
+            const linesCfg = getLabelLinesConfig();
+
+            let dataPointer = 0;
+
+            for (let s = 0; s < totalSheets; s++) {
+                if (s > 0) {
+                    doc.addPage([pageW, pageH], orientation);
+                }
+
+                for (let slot = 0; slot < config.perSheet; slot++) {
+                    const globalSlotIndex = s * config.perSheet + slot;
+                    const colIdx = slot % config.cols;
+                    const rowIdx = Math.floor(slot / config.cols);
+
+                    const x = config.marginLeft + colIdx * (config.labelW + config.gapX);
+                    const y = config.marginTop + rowIdx * (config.labelH + config.gapY);
+
+                    if (showBorder) {
+                        doc.setDrawColor(160, 160, 160);
+                        doc.setLineWidth(0.2);
+                        doc.roundedRect(x, y, config.labelW, config.labelH, 2, 2, 'S');
+                    }
+
+                    if (globalSlotIndex >= skipSlots && dataPointer < activeRows.length) {
+                        const rowItem = activeRows[dataPointer];
+                        dataPointer++;
+
+                        const renderedLines = [];
+                        linesCfg.forEach(lc => {
+                            if (lc.col && rowItem[lc.col] !== undefined && String(rowItem[lc.col]).trim() !== '') {
+                                const rawText = `${lc.prefix}${rowItem[lc.col]}`;
+                                doc.setFontSize(lc.size);
+                                const fontStyle = lc.bold && lc.italic ? 'bolditalic' : lc.bold ? 'bold' : lc.italic ? 'italic' : 'normal';
+                                doc.setFont('helvetica', fontStyle);
+
+                                const maxTextWidth = config.labelW - 7;
+                                if (wrapLongText) {
+                                    const split = doc.splitTextToSize(rawText, maxTextWidth).slice(0, 2);
+                                    split.forEach(part => {
+                                        renderedLines.push({ text: part, size: lc.size, style: fontStyle });
+                                    });
+                                } else {
+                                    renderedLines.push({ text: rawText, size: lc.size, style: fontStyle });
+                                }
+                            }
+                        });
+
+                        const totalTextHeight = renderedLines.reduce((acc, item) => acc + (item.size * 0.3527 * 1.25), 0);
+                        let currentY = y + (config.labelH - totalTextHeight) / 2 + (renderedLines[0] ? renderedLines[0].size * 0.3527 * 0.85 : 3);
+
+                        renderedLines.forEach(item => {
+                            doc.setFontSize(item.size);
+                            doc.setFont('helvetica', item.style);
+                            doc.setTextColor(20, 20, 20);
+
+                            let textX = x + config.labelW / 2;
+                            if (textAlign === 'left') textX = x + 3.5;
+                            if (textAlign === 'right') textX = x + config.labelW - 3.5;
+
+                            doc.text(item.text, textX, currentY, { align: textAlign, maxWidth: config.labelW - 7 });
+                            currentY += item.size * 0.3527 * 1.25;
+                        });
+                    }
+                }
+            }
+
+            const fileName = `Label_TomAndJerry_No${currentPresetKey}_${pageW}x${pageH}mm.pdf`;
+            try {
+                doc.save(fileName);
+            } catch (e) {
+                const pdfBlob = doc.output('blob');
+                const url = URL.createObjectURL(pdfBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }
+            showToast(`File PDF ${config.name} (${pageW}×${pageH}mm) berhasil diunduh!`, 'success');
+        }
+
+        // =========================================================================
+        // 9. UTILITAS KEAMANAN STRING
+        // =========================================================================
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeAttr(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+    </script>
+</body>
+</html>
