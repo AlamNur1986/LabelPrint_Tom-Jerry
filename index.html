@@ -339,78 +339,141 @@
 
                         <!-- TAB 2: PEMETAAN KOLOM & FORMAT ISI LABEL -->
                         <div id="tab-panel-layout" class="hidden p-4 sm:p-5 space-y-4">
-                            <div>
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Pemetaan Kolom ke Baris Label</h3>
-                                <p class="text-xs text-slate-500 mb-3">Pilih kolom Excel yang akan ditampilkan pada setiap baris di dalam stiker:</p>
+                            <!-- Pilihan Template Tata Letak Label -->
+                            <div class="p-3 bg-blue-50/80 rounded-xl border border-blue-200 space-y-2">
+                                <label class="block text-xs font-bold text-blue-900">
+                                    <i class="fa-solid fa-envelope-open-text mr-1 text-blue-600"></i> Model Tata Letak Label
+                                </label>
+                                <select id="label-template-mode" onchange="toggleTemplateMode()" class="w-full px-2.5 py-2 text-xs font-semibold border border-blue-300 rounded-xl bg-white text-slate-800">
+                                    <option value="undangan" selected>Format Undangan Resmi (Kepada / Yth. Nama / di / Tempat)</option>
+                                    <option value="standard">Format Standar (Rata Tengah / Kiri / Kanan)</option>
+                                </select>
+                                <p id="template-mode-hint" class="text-[11px] text-blue-700 leading-snug">
+                                    Menampilkan <strong>"Kepada"</strong>, kolom kiri <strong>"Yth."</strong> sejajar <strong>Nama (Tebal)</strong>, lalu <strong>"di"</strong> dan <strong>Alamat/Tempat</strong> di bawahnya.
+                                </p>
+                            </div>
 
-                                <div class="space-y-3">
-                                    <!-- Baris 1 -->
-                                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-bold text-slate-700">Baris 1 (Utama / Nama)</span>
-                                            <div class="flex items-center gap-2">
-                                                <label class="text-xs text-slate-500">Ukuran:</label>
-                                                <input type="number" id="line1-size" value="11" min="6" max="24" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
-                                                <button type="button" id="line1-bold" onclick="toggleStyle('line1', 'bold')" class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer">B</button>
-                                            </div>
+                            <!-- Pengaturan Khusus Format Undangan Resmi -->
+                            <div id="undangan-settings-box" class="space-y-3">
+                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teks Baris 1</label>
+                                            <input type="text" id="und-header-text" value="Kepada" oninput="renderSheets()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
                                         </div>
-                                        <div class="grid grid-cols-3 gap-2">
-                                            <input type="text" id="line1-prefix" placeholder="Awalan (mis: Yth.)" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
-                                            <select id="line1-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sapaan Kiri Baris 2</label>
+                                            <input type="text" id="und-salutation-text" value="Yth." oninput="renderSheets()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
                                         </div>
                                     </div>
 
-                                    <!-- Baris 2 -->
-                                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-bold text-slate-700">Baris 2 (Penghubung / Jabatan)</span>
-                                            <div class="flex items-center gap-2">
-                                                <label class="text-xs text-slate-500">Ukuran:</label>
-                                                <input type="number" id="line2-size" value="9.5" min="6" max="24" step="0.5" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
-                                                <button type="button" id="line2-italic" onclick="toggleStyle('line2', 'italic')" class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs italic font-serif cursor-pointer">I</button>
-                                            </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kolom Nama Penerima (Tebal / Bold)</label>
+                                        <select id="und-name-col" onchange="renderSheets()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white font-semibold"></select>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teks Baris 3</label>
+                                            <input type="text" id="und-preposition-text" value="di" oninput="renderSheets()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
                                         </div>
-                                        <div class="grid grid-cols-3 gap-2">
-                                            <input type="text" id="line2-prefix" value="di " placeholder="Awalan (mis: di )" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
-                                            <select id="line2-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Teks Default Jika Alamat Kosong</label>
+                                            <input type="text" id="und-default-place" value="Tempat" oninput="renderSheets()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
                                         </div>
                                     </div>
 
-                                    <!-- Baris 3 -->
-                                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-bold text-slate-700">Baris 3 (Alamat / Kota)</span>
-                                            <div class="flex items-center gap-2">
-                                                <label class="text-xs text-slate-500">Ukuran:</label>
-                                                <input type="number" id="line3-size" value="9.5" min="6" max="24" step="0.5" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
-                                                <button type="button" id="line3-bold" onclick="toggleStyle('line3', 'bold')" class="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">B</button>
-                                            </div>
-                                        </div>
-                                        <div class="grid grid-cols-3 gap-2">
-                                            <input type="text" id="line3-prefix" placeholder="Awalan" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
-                                            <select id="line3-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
-                                        </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kolom Tujuan / Tempat (Baris 4)</label>
+                                        <select id="und-place-col" onchange="renderSheets()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
                                     </div>
 
-                                    <!-- Baris 4 (Opsional) -->
-                                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-bold text-slate-700">Baris 4 (Catatan / Kode)</span>
-                                            <div class="flex items-center gap-2">
-                                                <label class="text-xs text-slate-500">Ukuran:</label>
-                                                <input type="number" id="line4-size" value="8.5" min="6" max="24" step="0.5" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
-                                            </div>
+                                    <div class="grid grid-cols-2 gap-2 pt-1">
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ukuran Font Utama (pt)</label>
+                                            <input type="number" id="und-font-size" value="10.5" min="6" max="20" step="0.5" onchange="renderSheets()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
                                         </div>
-                                        <div class="grid grid-cols-3 gap-2">
-                                            <input type="text" id="line4-prefix" placeholder="Awalan" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
-                                            <select id="line4-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Lebar Kolom "Yth." (mm)</label>
+                                            <input type="number" id="und-left-col-w" value="11" min="6" max="25" step="0.5" onchange="renderSheets()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Perataan & Posisi Mulai -->
-                            <div class="pt-3 border-t border-slate-200 grid grid-cols-2 gap-3">
+                            <!-- Pengaturan Format Standar (4 Baris Bebas) -->
+                            <div id="standard-settings-box" class="hidden space-y-4">
+                                <div>
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Pemetaan Kolom ke Baris Label</h3>
+                                    <p class="text-xs text-slate-500 mb-3">Pilih kolom Excel yang akan ditampilkan pada setiap baris di dalam stiker:</p>
+
+                                    <div class="space-y-3">
+                                        <!-- Baris 1 -->
+                                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs font-bold text-slate-700">Baris 1 (Utama / Nama)</span>
+                                                <div class="flex items-center gap-2">
+                                                    <label class="text-xs text-slate-500">Ukuran:</label>
+                                                    <input type="number" id="line1-size" value="11" min="6" max="24" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
+                                                    <button type="button" id="line1-bold" onclick="toggleStyle('line1', 'bold')" class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer">B</button>
+                                                </div>
+                                            </div>
+                                            <div class="grid grid-cols-3 gap-2">
+                                                <input type="text" id="line1-prefix" placeholder="Awalan (mis: Yth.)" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                                                <select id="line1-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+                                            </div>
+                                        </div>
+
+                                        <!-- Baris 2 -->
+                                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs font-bold text-slate-700">Baris 2 (Penghubung / Jabatan)</span>
+                                                <div class="flex items-center gap-2">
+                                                    <label class="text-xs text-slate-500">Ukuran:</label>
+                                                    <input type="number" id="line2-size" value="9.5" min="6" max="24" step="0.5" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
+                                                    <button type="button" id="line2-italic" onclick="toggleStyle('line2', 'italic')" class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs italic font-serif cursor-pointer">I</button>
+                                                </div>
+                                            </div>
+                                            <div class="grid grid-cols-3 gap-2">
+                                                <input type="text" id="line2-prefix" value="di " placeholder="Awalan (mis: di )" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                                                <select id="line2-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+                                            </div>
+                                        </div>
+
+                                        <!-- Baris 3 -->
+                                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs font-bold text-slate-700">Baris 3 (Alamat / Kota)</span>
+                                                <div class="flex items-center gap-2">
+                                                    <label class="text-xs text-slate-500">Ukuran:</label>
+                                                    <input type="number" id="line3-size" value="9.5" min="6" max="24" step="0.5" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
+                                                    <button type="button" id="line3-bold" onclick="toggleStyle('line3', 'bold')" class="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">B</button>
+                                                </div>
+                                            </div>
+                                            <div class="grid grid-cols-3 gap-2">
+                                                <input type="text" id="line3-prefix" placeholder="Awalan" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                                                <select id="line3-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+                                            </div>
+                                        </div>
+
+                                        <!-- Baris 4 (Opsional) -->
+                                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs font-bold text-slate-700">Baris 4 (Catatan / Kode)</span>
+                                                <div class="flex items-center gap-2">
+                                                    <label class="text-xs text-slate-500">Ukuran:</label>
+                                                    <input type="number" id="line4-size" value="8.5" min="6" max="24" step="0.5" onchange="renderSheets()" class="w-14 px-1.5 py-1 text-xs border border-slate-300 rounded-lg text-center bg-white">
+                                                </div>
+                                            </div>
+                                            <div class="grid grid-cols-3 gap-2">
+                                                <input type="text" id="line4-prefix" placeholder="Awalan" oninput="renderSheets()" class="col-span-1 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                                                <select id="line4-col" onchange="renderSheets()" class="col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Perataan Teks -->
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Perataan Teks</label>
                                     <select id="text-align" onchange="renderSheets()" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white">
@@ -419,17 +482,21 @@
                                         <option value="right">Rata Kanan (Right)</option>
                                     </select>
                                 </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mulai di Stiker Ke-</label>
-                                    <input type="number" id="start-position" value="1" min="1" max="12" onchange="renderSheets()" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white" title="Berguna jika lembar stiker sudah terpakai sebagian">
-                                </div>
                             </div>
 
-                            <div class="flex items-center justify-between pt-1">
-                                <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                                    <input type="checkbox" id="wrap-long-text" checked onchange="renderSheets()" class="rounded text-blue-600">
-                                    <span>Bungkus teks panjang (maks 2 baris)</span>
-                                </label>
+                            <!-- Posisi Mulai & Opsi Wrap -->
+                            <div class="pt-3 border-t border-slate-200 space-y-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mulai di Stiker Ke-</label>
+                                    <input type="number" id="start-position" value="1" min="1" max="30" onchange="renderSheets()" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white" title="Berguna jika lembar stiker sudah terpakai sebagian">
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                                        <input type="checkbox" id="wrap-long-text" checked onchange="renderSheets()" class="rounded text-blue-600">
+                                        <span>Bungkus teks panjang (maks 2 baris)</span>
+                                    </label>
+                                </div>
                             </div>
                         </div>
 
@@ -773,20 +840,20 @@
         };
 
         // Data Kolom & Baris
-        let columns = ['Nama', 'Alamat', 'Kota', 'Keterangan'];
+        let columns = ['Nama', 'Tempat', 'Alamat', 'Keterangan'];
         let rowsData = [
-            { selected: true, Nama: 'Bpk. Ahmad Fauzi & Keluarga', Alamat: 'Jl. Merdeka No. 45', Kota: 'Jakarta Pusat', Keterangan: '' },
-            { selected: true, Nama: 'Ibu Siti Rahmawati', Alamat: 'Komp. Griya Asri Blok B2', Kota: 'Bandung', Keterangan: '' },
-            { selected: true, Nama: 'Dr. Hendra Wijaya, Sp.PD', Alamat: 'Jl. Diponegoro No. 12', Kota: 'Surabaya', Keterangan: '' },
-            { selected: true, Nama: 'Kel. Besar Bpk. Bambang Sutrisno', Alamat: 'Perum Bukit Indah Kav. 8', Kota: 'Yogyakarta', Keterangan: '' },
-            { selected: true, Nama: 'Sdr. Rizky Pratama', Alamat: 'Jl. Sudirman No. 88', Kota: 'Semarang', Keterangan: '' },
-            { selected: true, Nama: 'Ibu Hj. Nurhayati', Alamat: 'Jl. Ahmad Yani No. 102', Kota: 'Medan', Keterangan: '' },
-            { selected: true, Nama: 'Bpk. Dimas Anggara', Alamat: 'Jl. Gatot Subroto No. 19', Kota: 'Denpasar', Keterangan: '' },
-            { selected: true, Nama: 'Sdri. Putri Maharani', Alamat: 'Jl. Pemuda No. 33', Kota: 'Malang', Keterangan: '' },
-            { selected: true, Nama: 'Bpk. Irwan Setiawan', Alamat: 'Jl. Pahlawan No. 7', Kota: 'Makassar', Keterangan: '' },
-            { selected: true, Nama: 'Ibu Kartika Dewi', Alamat: 'Jl. Kartini No. 21', Kota: 'Solo', Keterangan: '' },
-            { selected: true, Nama: 'Bpk. Agus Salim', Alamat: 'Jl. Veteran No. 54', Kota: 'Palembang', Keterangan: '' },
-            { selected: true, Nama: 'Kel. Bpk. Eko Prasetyo', Alamat: 'Jl. Cendrawasih No. 14', Kota: 'Bogor', Keterangan: '' }
+            { selected: true, Nama: 'Mas Nur Alam', Tempat: 'Tempat', Alamat: '', Keterangan: '' },
+            { selected: true, Nama: 'Bpk. Ahmad Fauzi & Keluarga', Tempat: 'Tempat', Alamat: 'Jl. Merdeka No. 45', Keterangan: '' },
+            { selected: true, Nama: 'Ibu Siti Rahmawati', Tempat: 'Bandung', Alamat: 'Komp. Griya Asri Blok B2', Keterangan: '' },
+            { selected: true, Nama: 'Dr. Hendra Wijaya, Sp.PD', Tempat: 'Surabaya', Alamat: 'Jl. Diponegoro No. 12', Keterangan: '' },
+            { selected: true, Nama: 'Kel. Besar Bpk. Bambang Sutrisno', Tempat: 'Tempat', Alamat: 'Perum Bukit Indah Kav. 8', Keterangan: '' },
+            { selected: true, Nama: 'Sdr. Rizky Pratama', Tempat: 'Semarang', Alamat: 'Jl. Sudirman No. 88', Keterangan: '' },
+            { selected: true, Nama: 'Ibu Hj. Nurhayati', Tempat: 'Tempat', Alamat: 'Jl. Ahmad Yani No. 102', Keterangan: '' },
+            { selected: true, Nama: 'Bpk. Dimas Anggara', Tempat: 'Denpasar', Alamat: 'Jl. Gatot Subroto No. 19', Keterangan: '' },
+            { selected: true, Nama: 'Sdri. Putri Maharani', Tempat: 'Tempat', Alamat: 'Jl. Pemuda No. 33', Keterangan: '' },
+            { selected: true, Nama: 'Bpk. Irwan Setiawan', Tempat: 'Makassar', Alamat: 'Jl. Pahlawan No. 7', Keterangan: '' },
+            { selected: true, Nama: 'Ibu Kartika Dewi', Tempat: 'Tempat', Alamat: 'Jl. Kartini No. 21', Keterangan: '' },
+            { selected: true, Nama: 'Bpk. Agus Salim', Tempat: 'Palembang', Alamat: 'Jl. Veteran No. 54', Keterangan: '' }
         ];
 
         // =========================================================================
@@ -797,9 +864,28 @@
             document.body.classList.add('hide-border-on-print');
             loadPresetToCalibration('103');
             populateColumnDropdowns();
+            toggleTemplateMode();
             renderDataTable();
             renderSheets();
         };
+
+        function toggleTemplateMode() {
+            const mode = document.getElementById('label-template-mode').value;
+            const undBox = document.getElementById('undangan-settings-box');
+            const stdBox = document.getElementById('standard-settings-box');
+            const hint = document.getElementById('template-mode-hint');
+
+            if (mode === 'undangan') {
+                undBox.classList.remove('hidden');
+                stdBox.classList.add('hidden');
+                hint.innerHTML = 'Menampilkan <strong>"Kepada"</strong>, kolom kiri <strong>"Yth."</strong> sejajar <strong>Nama (Tebal)</strong>, lalu <strong>"di"</strong> dan <strong>Alamat/Tempat</strong> di bawahnya.';
+            } else {
+                undBox.classList.add('hidden');
+                stdBox.classList.remove('hidden');
+                hint.innerHTML = 'Mode bebas 4 baris dengan pilihan rata tengah, kiri, atau kanan.';
+            }
+            renderSheets();
+        }
 
         function switchTab(tabName) {
             ['data', 'layout', 'calibrate'].forEach(t => {
@@ -807,56 +893,37 @@
                 const panel = document.getElementById(`tab-panel-${t}`);
                 if (!btn || !panel) return;
                 if (t === tabName) {
-                    btn.className = 'py-3 px-2 text-center border-b-2 border-blue-600 text-blue-600 bg-white transition cursor-pointer';
+                    btn.classList.add('border-blue-600', 'text-blue-600', 'bg-white');
+                    btn.classList.remove('border-transparent', 'text-slate-500');
                     panel.classList.remove('hidden');
                 } else {
-                    btn.className = 'py-3 px-2 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer';
+                    btn.classList.remove('border-blue-600', 'text-blue-600', 'bg-white');
+                    btn.classList.add('border-transparent', 'text-slate-500');
                     panel.classList.add('hidden');
                 }
             });
         }
 
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            const bgColors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-red-600 text-white',
-                info: 'bg-slate-800 text-white'
-            };
-            toast.className = `${bgColors[type] || bgColors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 transition-all duration-300`;
-            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${message}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
         // =========================================================================
-        // 3. PRESET & KALIBRASI TOM & JERRY
+        // 3. PRESET & KALIBRASI UKURAN (MM)
         // =========================================================================
         function selectPreset(presetKey) {
+            if (!TJ_PRESETS[presetKey]) return;
             currentPresetKey = presetKey;
-            ['103', '107', '121', '126'].forEach(key => {
-                const btn = document.getElementById(`btn-preset-${key}`);
+            ['103', '107', '121', '126'].forEach(k => {
+                const btn = document.getElementById(`btn-preset-${k}`);
                 if (!btn) return;
-                if (key === presetKey) {
-                    btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-blue-600 text-white shadow-xs';
+                if (k === presetKey) {
+                    btn.classList.add('bg-blue-600', 'text-white', 'shadow-xs');
+                    btn.classList.remove('text-slate-600', 'hover:text-slate-900');
                 } else {
-                    btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
+                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-xs');
+                    btn.classList.add('text-slate-600', 'hover:text-slate-900');
                 }
             });
-
             loadPresetToCalibration(presetKey);
-            const startInput = document.getElementById('start-position');
-            startInput.max = config.perSheet;
-            if (parseInt(startInput.value) > config.perSheet) {
-                startInput.value = 1;
-            }
             renderSheets();
-            showToast(`Beralih ke ${config.name}`, 'info');
+            showToast(`Format diubah ke ${config.name}`, 'info');
         }
 
         function loadPresetToCalibration(presetKey) {
@@ -867,13 +934,15 @@
             document.getElementById('cal-margin-left').value = config.marginLeft;
             document.getElementById('cal-gap-x').value = config.gapX;
             document.getElementById('cal-gap-y').value = config.gapY;
-            updateDynamicPageCSS();
-        }
 
-        function resetPresetCalibration() {
-            loadPresetToCalibration(currentPresetKey);
-            renderSheets();
-            showToast('Kalibrasi dikembalikan ke ukuran standar pabrik.', 'success');
+            const startInput = document.getElementById('start-position');
+            if (startInput) {
+                startInput.max = config.perSheet;
+                if (parseInt(startInput.value) > config.perSheet) {
+                    startInput.value = 1;
+                }
+            }
+            updateDynamicPageCSS();
         }
 
         function updateCalibration() {
@@ -883,8 +952,13 @@
             config.marginLeft = parseFloat(document.getElementById('cal-margin-left').value) || 0;
             config.gapX = parseFloat(document.getElementById('cal-gap-x').value) || 0;
             config.gapY = parseFloat(document.getElementById('cal-gap-y').value) || 0;
-            updateDynamicPageCSS();
             renderSheets();
+        }
+
+        function resetPresetCalibration() {
+            loadPresetToCalibration(currentPresetKey);
+            renderSheets();
+            showToast('Ukuran kalibrasi dikembalikan ke standar pabrik.', 'info');
         }
 
         function applyPaperMode() {
@@ -894,23 +968,17 @@
 
         function updateDynamicPageCSS() {
             const paperMode = document.getElementById('paper-mode').value;
-            const styleTag = document.getElementById('dynamic-page-style');
             const w = paperMode === 'a4' ? 210 : config.sheetW;
             const h = paperMode === 'a4' ? 297 : config.sheetH;
-
-            styleTag.innerHTML = `
-                @media print {
-                    @page {
-                        size: ${w}mm ${h}mm;
-                        margin: 0mm;
-                    }
-                }
-            `;
+            const styleEl = document.getElementById('dynamic-page-style');
+            if (styleEl) {
+                styleEl.textContent = `@page { size: ${w}mm ${h}mm; margin: 0mm; }`;
+            }
         }
 
         function togglePrintBorder() {
-            const showBorder = document.getElementById('print-borders').checked;
-            if (showBorder) {
+            const show = document.getElementById('print-borders').checked;
+            if (show) {
                 document.body.classList.remove('hide-border-on-print');
                 document.body.classList.add('show-border-on-print');
             } else {
@@ -920,41 +988,18 @@
         }
 
         function changeZoom(delta) {
-            previewZoom = Math.min(1.4, Math.max(0.5, +(previewZoom + delta).toFixed(1)));
+            previewZoom = Math.max(0.4, Math.min(1.5, parseFloat((previewZoom + delta).toFixed(2))));
             document.getElementById('zoom-label').textContent = `${Math.round(previewZoom * 100)}%`;
             document.getElementById('sheets-container').style.transform = `scale(${previewZoom})`;
         }
 
         // =========================================================================
-        // 4. IMPORT EXCEL / CSV, TEMPLATE & PASTE DATA
+        // 4. IMPORT EXCEL / CSV, PASTE & TEMPLATE
         // =========================================================================
-        const dropzone = document.getElementById('dropzone');
-        if (dropzone) {
-            dropzone.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                dropzone.classList.add('border-blue-600', 'bg-blue-100/60');
-            });
-            dropzone.addEventListener('dragleave', () => {
-                dropzone.classList.remove('border-blue-600', 'bg-blue-100/60');
-            });
-            dropzone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                dropzone.classList.remove('border-blue-600', 'bg-blue-100/60');
-                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                    processUploadedFile(e.dataTransfer.files[0]);
-                }
-            });
-        }
-
         function handleFileUpload(event) {
             const file = event.target.files[0];
-            if (file) {
-                processUploadedFile(file);
-            }
-            event.target.value = '';
-        }
+            if (!file) return;
 
-        function processUploadedFile(file) {
             const reader = new FileReader();
             reader.onload = function (e) {
                 try {
@@ -965,42 +1010,31 @@
                     const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
 
                     if (!jsonRows || jsonRows.length === 0) {
-                        showToast('File kosong atau format tidak terbaca.', 'error');
+                        showToast('File kosong atau tidak memiliki baris data.', 'error');
                         return;
                     }
 
-                    const detectedCols = Object.keys(jsonRows[0]).filter(k => !k.startsWith('__EMPTY'));
-                    if (detectedCols.length === 0) {
-                        showToast('Header kolom tidak ditemukan pada baris pertama.', 'error');
-                        return;
-                    }
-
-                    columns = detectedCols;
-                    rowsData = jsonRows.map(r => {
-                        const obj = { selected: true };
-                        columns.forEach(c => {
-                            obj[c] = r[c] !== undefined && r[c] !== null ? String(r[c]).trim() : '';
-                        });
-                        return obj;
-                    });
+                    columns = Object.keys(jsonRows[0]);
+                    rowsData = jsonRows.map(r => ({ selected: true, ...r }));
 
                     populateColumnDropdowns();
                     renderDataTable();
                     renderSheets();
                     showToast(`Berhasil mengimpor ${rowsData.length} baris data!`, 'success');
                 } catch (err) {
-                    console.error(err);
-                    showToast('Gagal membaca file. Pastikan format .xlsx, .xls, atau .csv valid.', 'error');
+                    console.error('Import error:', err);
+                    showToast('Gagal membaca file. Pastikan format Excel/CSV valid.', 'error');
                 }
             };
             reader.readAsArrayBuffer(file);
+            event.target.value = '';
         }
 
         function downloadTemplateExcel() {
             const sampleRows = [
-                { Nama: 'Bpk. Ahmad Fauzi & Keluarga', Alamat: 'Jl. Merdeka No. 45', Kota: 'Jakarta Pusat', Keterangan: '' },
-                { Nama: 'Ibu Siti Rahmawati', Alamat: 'Komp. Griya Asri Blok B2', Kota: 'Bandung', Keterangan: '' },
-                { Nama: 'Dr. Hendra Wijaya, Sp.PD', Alamat: 'Jl. Diponegoro No. 12', Kota: 'Surabaya', Keterangan: '' }
+                { Nama: 'Mas Nur Alam', Tempat: 'Tempat', Alamat: '', Keterangan: '' },
+                { Nama: 'Bpk. Ahmad Fauzi & Keluarga', Tempat: 'Tempat', Alamat: 'Jl. Merdeka No. 45', Keterangan: '' },
+                { Nama: 'Ibu Siti Rahmawati', Tempat: 'Bandung', Alamat: 'Komp. Griya Asri Blok B2', Keterangan: '' }
             ];
             const ws = XLSX.utils.json_to_sheet(sampleRows);
             const wb = XLSX.utils.book_new();
@@ -1012,34 +1046,32 @@
         function togglePasteModal() {
             const box = document.getElementById('paste-box');
             box.classList.toggle('hidden');
-            if (!box.classList.contains('hidden')) {
-                document.getElementById('paste-textarea').focus();
-            }
         }
 
         function processPastedData() {
-            const raw = document.getElementById('paste-textarea').value.trim();
-            if (!raw) {
-                showToast('Silakan tempel data terlebih dahulu.', 'error');
+            const rawText = document.getElementById('paste-textarea').value.trim();
+            if (!rawText) {
+                showToast('Tempel data terlebih dahulu sebelum memproses.', 'error');
                 return;
             }
-            const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+
+            const lines = rawText.split(/\r?\n/).filter(l => l.trim() !== '');
             if (lines.length < 2) {
-                showToast('Minimal harus ada 1 baris judul kolom dan 1 baris data.', 'error');
+                showToast('Minimal masukkan 1 baris header dan 1 baris data.', 'error');
                 return;
             }
 
             const delimiter = lines[0].includes('\t') ? '\t' : ',';
-            const headers = lines[0].split(delimiter).map((h, i) => h.trim() || `Kolom_${i + 1}`);
-
+            const headers = lines[0].split(delimiter).map(h => h.trim() || 'Kolom');
             const parsedRows = [];
+
             for (let i = 1; i < lines.length; i++) {
                 const cells = lines[i].split(delimiter);
-                const rowObj = { selected: true };
+                const obj = { selected: true };
                 headers.forEach((h, idx) => {
-                    rowObj[h] = cells[idx] ? cells[idx].trim() : '';
+                    obj[h] = cells[idx] !== undefined ? cells[idx].trim() : '';
                 });
-                parsedRows.push(rowObj);
+                parsedRows.push(obj);
             }
 
             columns = headers;
@@ -1049,7 +1081,7 @@
             populateColumnDropdowns();
             renderDataTable();
             renderSheets();
-            showToast(`Berhasil memuat ${rowsData.length} baris dari clipboard!`, 'success');
+            showToast(`Berhasil memproses ${rowsData.length} baris dari clipboard!`, 'success');
         }
 
         // =========================================================================
@@ -1063,42 +1095,39 @@
             let headHTML = `<tr>
                 <th class="p-2 w-8 text-center">
                     <input type="checkbox" ${allSelected ? 'checked' : ''} onchange="toggleSelectAll(this.checked)" class="rounded text-blue-600 cursor-pointer">
-                </th>
-                <th class="p-2 w-8 text-center text-slate-400">#</th>`;
-
+                </th>`;
             columns.forEach(col => {
                 headHTML += `<th class="p-2 font-semibold whitespace-nowrap">${escapeHTML(col)}</th>`;
             });
-            headHTML += `<th class="p-2 w-8 text-center"></th></tr>`;
+            headHTML += `<th class="p-2 w-8 text-center">Aksi</th></tr>`;
             thead.innerHTML = headHTML;
 
             if (rowsData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${columns.length + 3}" class="p-6 text-center text-slate-400">Belum ada data. Silakan impor file Excel/CSV atau tambah baris manual.</td></tr>`;
-            } else {
-                let bodyHTML = '';
-                rowsData.forEach((row, idx) => {
-                    bodyHTML += `<tr class="${row.selected ? 'bg-white' : 'bg-slate-50 opacity-60'} hover:bg-blue-50/40">
-                        <td class="p-2 text-center">
-                            <input type="checkbox" ${row.selected ? 'checked' : ''} onchange="toggleRowSelect(${idx}, this.checked)" class="rounded text-blue-600 cursor-pointer">
-                        </td>
-                        <td class="p-2 text-center text-slate-400 font-mono">${idx + 1}</td>`;
-
-                    columns.forEach(col => {
-                        bodyHTML += `<td class="p-1.5">
-                            <input type="text" value="${escapeAttr(row[col] || '')}" oninput="updateCellData(${idx}, '${escapeAttr(col)}', this.value)"
-                                class="w-full px-1.5 py-1 text-xs bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 focus:bg-white rounded outline-none">
-                        </td>`;
-                    });
-
-                    bodyHTML += `<td class="p-1.5 text-center">
-                        <button type="button" onclick="deleteRow(${idx})" class="text-slate-400 hover:text-red-500 p-1 cursor-pointer" title="Hapus baris">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </td></tr>`;
-                });
-                tbody.innerHTML = bodyHTML;
+                tbody.innerHTML = `<tr><td colspan="${columns.length + 2}" class="p-4 text-center text-slate-400">Belum ada data. Unggah file Excel/CSV atau klik "+ Baris".</td></tr>`;
+                updateCounters();
+                return;
             }
 
+            let bodyHTML = '';
+            rowsData.forEach((row, rIdx) => {
+                bodyHTML += `<tr class="hover:bg-slate-50 ${row.selected ? '' : 'opacity-50'}">
+                    <td class="p-2 text-center">
+                        <input type="checkbox" ${row.selected ? 'checked' : ''} onchange="toggleRowSelect(${rIdx}, this.checked)" class="rounded text-blue-600 cursor-pointer">
+                    </td>`;
+                columns.forEach(col => {
+                    const val = row[col] !== undefined ? row[col] : '';
+                    bodyHTML += `<td class="p-1.5">
+                        <input type="text" value="${escapeAttr(val)}" oninput="updateCellValue(${rIdx}, '${escapeAttr(col)}', this.value)"
+                            class="w-full min-w-[85px] px-1.5 py-1 text-xs border border-transparent hover:border-slate-300 focus:border-blue-500 rounded bg-transparent focus:bg-white outline-none">
+                    </td>`;
+                });
+                bodyHTML += `<td class="p-2 text-center">
+                    <button type="button" onclick="deleteRow(${rIdx})" class="text-slate-400 hover:text-red-600 cursor-pointer" title="Hapus baris">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </td></tr>`;
+            });
+            tbody.innerHTML = bodyHTML;
             updateCounters();
         }
 
@@ -1109,22 +1138,26 @@
         }
 
         function toggleRowSelect(idx, checked) {
-            rowsData[idx].selected = checked;
-            updateCounters();
-            renderSheets();
+            if (rowsData[idx]) {
+                rowsData[idx].selected = checked;
+                renderDataTable();
+                renderSheets();
+            }
         }
 
-        function updateCellData(idx, col, val) {
-            rowsData[idx][col] = val;
-            renderSheets();
+        function updateCellValue(idx, col, value) {
+            if (rowsData[idx]) {
+                rowsData[idx][col] = value;
+                renderSheets();
+            }
         }
 
         function addManualRow() {
             const newRow = { selected: true };
-            columns.forEach((c, i) => {
-                newRow[c] = i === 0 ? 'Nama Penerima Baru' : '';
+            columns.forEach((c, idx) => {
+                newRow[c] = idx === 0 ? 'Nama Penerima Baru' : idx === 1 ? 'Tempat' : '';
             });
-            rowsData.push(newRow);
+            rowsData.unshift(newRow);
             renderDataTable();
             renderSheets();
         }
@@ -1139,18 +1172,18 @@
             rowsData = [];
             renderDataTable();
             renderSheets();
-            showToast('Semua baris data telah dikosongkan.', 'info');
+            showToast('Semua data telah dikosongkan.', 'info');
         }
 
         function loadSampleData() {
-            columns = ['Nama', 'Alamat', 'Kota', 'Keterangan'];
+            columns = ['Nama', 'Tempat', 'Alamat', 'Keterangan'];
             rowsData = [
-                { selected: true, Nama: 'Bpk. Ahmad Fauzi & Keluarga', Alamat: 'Jl. Merdeka No. 45', Kota: 'Jakarta Pusat', Keterangan: '' },
-                { selected: true, Nama: 'Ibu Siti Rahmawati', Alamat: 'Komp. Griya Asri Blok B2', Kota: 'Bandung', Keterangan: '' },
-                { selected: true, Nama: 'Dr. Hendra Wijaya, Sp.PD', Alamat: 'Jl. Diponegoro No. 12', Kota: 'Surabaya', Keterangan: '' },
-                { selected: true, Nama: 'Kel. Besar Bpk. Bambang Sutrisno', Alamat: 'Perum Bukit Indah Kav. 8', Kota: 'Yogyakarta', Keterangan: '' },
-                { selected: true, Nama: 'Sdr. Rizky Pratama', Alamat: 'Jl. Sudirman No. 88', Kota: 'Semarang', Keterangan: '' },
-                { selected: true, Nama: 'Ibu Hj. Nurhayati', Alamat: 'Jl. Ahmad Yani No. 102', Kota: 'Medan', Keterangan: '' }
+                { selected: true, Nama: 'Mas Nur Alam', Tempat: 'Tempat', Alamat: '', Keterangan: '' },
+                { selected: true, Nama: 'Bpk. Ahmad Fauzi & Keluarga', Tempat: 'Tempat', Alamat: 'Jl. Merdeka No. 45', Keterangan: '' },
+                { selected: true, Nama: 'Ibu Siti Rahmawati', Tempat: 'Bandung', Alamat: 'Komp. Griya Asri Blok B2', Keterangan: '' },
+                { selected: true, Nama: 'Dr. Hendra Wijaya, Sp.PD', Tempat: 'Surabaya', Alamat: 'Jl. Diponegoro No. 12', Keterangan: '' },
+                { selected: true, Nama: 'Kel. Besar Bpk. Bambang Sutrisno', Tempat: 'Tempat', Alamat: 'Perum Bukit Indah Kav. 8', Keterangan: '' },
+                { selected: true, Nama: 'Sdr. Rizky Pratama', Tempat: 'Semarang', Alamat: 'Jl. Sudirman No. 88', Keterangan: '' }
             ];
             populateColumnDropdowns();
             renderDataTable();
@@ -1183,24 +1216,41 @@
                     selectEl.value = '';
                 }
             });
+
+            // Dropdown khusus mode Undangan Resmi
+            const undNameSel = document.getElementById('und-name-col');
+            const undPlaceSel = document.getElementById('und-place-col');
+            if (undNameSel && undPlaceSel) {
+                let nameOpts = '';
+                let placeOpts = `<option value="">-- Gunakan Teks Default ("Tempat") --</option>`;
+                columns.forEach(col => {
+                    nameOpts += `<option value="${escapeAttr(col)}">${escapeHTML(col)}</option>`;
+                    placeOpts += `<option value="${escapeAttr(col)}">${escapeHTML(col)}</option>`;
+                });
+                undNameSel.innerHTML = nameOpts;
+                undPlaceSel.innerHTML = placeOpts;
+
+                if (columns.length > 0) undNameSel.value = columns[0];
+                const placeMatch = columns.find(c => /tempat|kota|alamat|tujuan|lokasi/i.test(c));
+                undPlaceSel.value = placeMatch || (columns[1] || '');
+            }
         }
 
-        function toggleStyle(lineKey, styleType) {
-            lineStyles[lineKey][styleType] = !lineStyles[lineKey][styleType];
-            const btn = document.getElementById(`${lineKey}-${styleType}`);
-            if (lineStyles[lineKey][styleType]) {
-                btn.classList.remove('bg-slate-200', 'text-slate-700');
-                btn.classList.add('bg-blue-600', 'text-white');
-            } else {
-                btn.classList.remove('bg-blue-600', 'text-white');
-                btn.classList.add('bg-slate-200', 'text-slate-700');
+        function toggleStyle(lineKey, prop) {
+            lineStyles[lineKey][prop] = !lineStyles[lineKey][prop];
+            const btn = document.getElementById(`${lineKey}-${prop}`);
+            if (btn) {
+                if (lineStyles[lineKey][prop]) {
+                    btn.classList.remove('bg-slate-200', 'text-slate-700');
+                    btn.classList.add('bg-blue-600', 'text-white');
+                } else {
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                    btn.classList.add('bg-slate-200', 'text-slate-700');
+                }
             }
             renderSheets();
         }
 
-        // =========================================================================
-        // 7. RENDER LEMBAR STIKER TOM & JERRY
-        // =========================================================================
         function getLabelLinesConfig() {
             return [
                 {
@@ -1234,6 +1284,9 @@
             ];
         }
 
+        // =========================================================================
+        // 7. RENDER LEMBAR STIKER TOM & JERRY
+        // =========================================================================
         function renderSheets() {
             const container = document.getElementById('sheets-container');
             const activeRows = rowsData.filter(r => r.selected);
@@ -1251,9 +1304,20 @@
             const renderSheetW = paperMode === 'a4' ? 210 : config.sheetW;
             const renderSheetH = paperMode === 'a4' ? 297 : config.sheetH;
 
+            const templateMode = document.getElementById('label-template-mode').value;
             const textAlign = document.getElementById('text-align').value;
             const wrapLongText = document.getElementById('wrap-long-text').checked;
             const linesCfg = getLabelLinesConfig();
+
+            // Parameter Mode Undangan Resmi
+            const undHeader = document.getElementById('und-header-text').value;
+            const undSalutation = document.getElementById('und-salutation-text').value;
+            const undNameCol = document.getElementById('und-name-col').value;
+            const undPrep = document.getElementById('und-preposition-text').value;
+            const undDefaultPlace = document.getElementById('und-default-place').value;
+            const undPlaceCol = document.getElementById('und-place-col').value;
+            const undFontSize = parseFloat(document.getElementById('und-font-size').value) || 10.5;
+            const undLeftColW = parseFloat(document.getElementById('und-left-col-w').value) || 11;
 
             let allSheetsHTML = '';
             let dataPointer = 0;
@@ -1275,28 +1339,53 @@
                         const rowItem = activeRows[dataPointer];
                         dataPointer++;
 
-                        let innerLinesHTML = '';
-                        linesCfg.forEach(lc => {
-                            if (lc.col && rowItem[lc.col] !== undefined && String(rowItem[lc.col]).trim() !== '') {
-                                const fullText = `${lc.prefix}${rowItem[lc.col]}`;
-                                innerLinesHTML += `
-                                    <div class="tj-line ${wrapLongText ? 'wrap-text' : ''}"
-                                         style="font-size: ${lc.size}pt;
-                                                font-weight: ${lc.bold ? '700' : '400'};
-                                                font-style: ${lc.italic ? 'italic' : 'normal'};
-                                                text-align: ${textAlign};">
-                                        ${escapeHTML(fullText)}
-                                    </div>
-                                `;
-                            }
-                        });
+                        if (templateMode === 'undangan') {
+                            const recipientName = undNameCol && rowItem[undNameCol] !== undefined ? String(rowItem[undNameCol]).trim() : '';
+                            const rawPlace = undPlaceCol && rowItem[undPlaceCol] !== undefined ? String(rowItem[undPlaceCol]).trim() : '';
+                            const finalPlace = rawPlace !== '' ? rawPlace : undDefaultPlace;
 
-                        labelsHTML += `
-                            <div class="tj-label" style="width: ${config.labelW}mm; height: ${config.labelH}mm; padding: 2mm 3.5mm; align-items: ${textAlign === 'center' ? 'center' : textAlign === 'right' ? 'flex-end' : 'flex-start'};">
-                                <span class="tj-label-badge">#${slotNumberOnSheet}</span>
-                                ${innerLinesHTML}
-                            </div>
-                        `;
+                            labelsHTML += `
+                                <div class="tj-label" style="width: ${config.labelW}mm; height: ${config.labelH}mm; padding: 2mm 3.5mm 2mm 4.5mm; align-items: stretch; justify-content: center;">
+                                    <span class="tj-label-badge">#${slotNumberOnSheet}</span>
+                                    <div style="display: grid; grid-template-columns: ${undLeftColW}mm 1fr; row-gap: 1.1mm; font-size: ${undFontSize}pt; line-height: 1.25; color: #1e293b; text-align: left; width: 100%;">
+                                        <div></div>
+                                        <div class="tj-line" style="font-weight: 400;">${escapeHTML(undHeader)}</div>
+
+                                        <div style="font-weight: 400; white-space: nowrap;">${escapeHTML(undSalutation)}</div>
+                                        <div class="tj-line ${wrapLongText ? 'wrap-text' : ''}" style="font-weight: 700;">${escapeHTML(recipientName)}</div>
+
+                                        <div></div>
+                                        <div class="tj-line" style="font-weight: 400;">${escapeHTML(undPrep)}</div>
+
+                                        <div></div>
+                                        <div class="tj-line ${wrapLongText ? 'wrap-text' : ''}" style="font-weight: 400;">${escapeHTML(finalPlace)}</div>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            let innerLinesHTML = '';
+                            linesCfg.forEach(lc => {
+                                if (lc.col && rowItem[lc.col] !== undefined && String(rowItem[lc.col]).trim() !== '') {
+                                    const fullText = `${lc.prefix}${rowItem[lc.col]}`;
+                                    innerLinesHTML += `
+                                        <div class="tj-line ${wrapLongText ? 'wrap-text' : ''}"
+                                             style="font-size: ${lc.size}pt;
+                                                    font-weight: ${lc.bold ? '700' : '400'};
+                                                    font-style: ${lc.italic ? 'italic' : 'normal'};
+                                                    text-align: ${textAlign};">
+                                            ${escapeHTML(fullText)}
+                                        </div>
+                                    `;
+                                }
+                            });
+
+                            labelsHTML += `
+                                <div class="tj-label" style="width: ${config.labelW}mm; height: ${config.labelH}mm; padding: 2mm 3.5mm; align-items: ${textAlign === 'center' ? 'center' : textAlign === 'right' ? 'flex-end' : 'flex-start'};">
+                                    <span class="tj-label-badge">#${slotNumberOnSheet}</span>
+                                    ${innerLinesHTML}
+                                </div>
+                            `;
+                        }
                     } else {
                         labelsHTML += `
                             <div class="tj-label" style="width: ${config.labelW}mm; height: ${config.labelH}mm; padding: 2mm 3mm;">
@@ -1425,30 +1514,28 @@
         .toolbar button:hover {
             background: #059669;
         }
+        .preview-area {
+            padding: 20px 0;
+        }
         .tj-sheet {
-            background: #ffffff;
-            margin: 20px auto;
-            position: relative;
+            background: #fff;
+            margin: 0 auto 16px auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
             overflow: hidden;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
         }
         .tj-grid {
             display: grid;
         }
         .tj-label {
+            border: 1px dashed #cbd5e1;
             border-radius: 2mm;
             display: flex;
             flex-direction: column;
             justify-content: center;
             overflow: hidden;
-            position: relative;
-            border: ${showBorder ? '0.25mm solid #94a3b8' : '1px dashed #cbd5e1'};
-        }
-        .tj-label.is-skipped {
-            border-color: transparent;
         }
         .tj-label-badge {
-            display: none;
+            display: none !important;
         }
         .tj-line {
             width: 100%;
@@ -1464,12 +1551,9 @@
             -webkit-box-orient: vertical;
         }
         @media print {
-            body {
-                background: #ffffff;
-            }
-            .toolbar {
-                display: none !important;
-            }
+            body { background: #fff; }
+            .toolbar { display: none !important; }
+            .preview-area { padding: 0; }
             .tj-sheet {
                 margin: 0 !important;
                 box-shadow: none !important;
@@ -1488,13 +1572,15 @@
 </head>
 <body>
     <div class="toolbar">
-        <span><strong>${config.name}</strong> (${w}mm × ${h}mm) — Pastikan skala printer <strong>100% / Actual Size</strong></span>
+        <span><strong>${config.name}</strong> • Ukuran Kertas: ${w}mm × ${h}mm (Pastikan skala printer 100% / Actual Size)</span>
         <button onclick="window.print()">Cetak Sekarang (Ctrl+P)</button>
     </div>
-    ${sheetsHTML}
+    <div class="preview-area">
+        ${sheetsHTML}
+    </div>
     <script>
         window.onload = function() {
-            setTimeout(function() { window.print(); }, 450);
+            setTimeout(function() { window.print(); }, 350);
         };
     <\/script>
 </body>
@@ -1504,10 +1590,8 @@
                 const blob = new Blob([printDocumentHTML], { type: 'text/html;charset=utf-8' });
                 const blobUrl = URL.createObjectURL(blob);
                 const printWin = window.open(blobUrl, '_blank');
-
                 if (!printWin) {
-                    URL.revokeObjectURL(blobUrl);
-                    showToast('Pop-up tab baru diblokir sandbox/browser. Silakan klik "Simpan / Unduh PDF".', 'error');
+                    showToast('Pop-up diblokir browser. Izinkan pop-up atau gunakan "Simpan / Unduh PDF".', 'error');
                     return;
                 }
                 showToast('Jendela Cetak (Tab Baru) berhasil dibuka.', 'success');
@@ -1546,10 +1630,21 @@
             const skipSlots = startPos - 1;
             const totalSlotsNeeded = skipSlots + activeRows.length;
             const totalSheets = Math.max(1, Math.ceil(totalSlotsNeeded / config.perSheet));
+            const templateMode = document.getElementById('label-template-mode').value;
             const textAlign = document.getElementById('text-align').value;
             const showBorder = document.getElementById('print-borders').checked;
             const wrapLongText = document.getElementById('wrap-long-text').checked;
             const linesCfg = getLabelLinesConfig();
+
+            // Parameter Mode Undangan Resmi untuk PDF
+            const undHeader = document.getElementById('und-header-text').value;
+            const undSalutation = document.getElementById('und-salutation-text').value;
+            const undNameCol = document.getElementById('und-name-col').value;
+            const undPrep = document.getElementById('und-preposition-text').value;
+            const undDefaultPlace = document.getElementById('und-default-place').value;
+            const undPlaceCol = document.getElementById('und-place-col').value;
+            const undFontSize = parseFloat(document.getElementById('und-font-size').value) || 10.5;
+            const undLeftColW = parseFloat(document.getElementById('und-left-col-w').value) || 11;
 
             let dataPointer = 0;
 
@@ -1576,41 +1671,95 @@
                         const rowItem = activeRows[dataPointer];
                         dataPointer++;
 
-                        const renderedLines = [];
-                        linesCfg.forEach(lc => {
-                            if (lc.col && rowItem[lc.col] !== undefined && String(rowItem[lc.col]).trim() !== '') {
-                                const rawText = `${lc.prefix}${rowItem[lc.col]}`;
-                                doc.setFontSize(lc.size);
-                                const fontStyle = lc.bold && lc.italic ? 'bolditalic' : lc.bold ? 'bold' : lc.italic ? 'italic' : 'normal';
-                                doc.setFont('helvetica', fontStyle);
+                        if (templateMode === 'undangan') {
+                            const recipientName = undNameCol && rowItem[undNameCol] !== undefined ? String(rowItem[undNameCol]).trim() : '';
+                            const rawPlace = undPlaceCol && rowItem[undPlaceCol] !== undefined ? String(rowItem[undPlaceCol]).trim() : '';
+                            const finalPlace = rawPlace !== '' ? rawPlace : undDefaultPlace;
 
-                                const maxTextWidth = config.labelW - 7;
-                                if (wrapLongText) {
-                                    const split = doc.splitTextToSize(rawText, maxTextWidth).slice(0, 2);
-                                    split.forEach(part => {
-                                        renderedLines.push({ text: part, size: lc.size, style: fontStyle });
-                                    });
-                                } else {
-                                    renderedLines.push({ text: rawText, size: lc.size, style: fontStyle });
+                            const leftPad = x + 4.5;
+                            const rightColX = leftPad + undLeftColW;
+                            const maxRightW = config.labelW - 4.5 - undLeftColW - 3.5;
+
+                            doc.setFontSize(undFontSize);
+                            doc.setTextColor(25, 25, 25);
+
+                            doc.setFont('helvetica', 'bold');
+                            const nameLines = wrapLongText
+                                ? doc.splitTextToSize(recipientName, maxRightW).slice(0, 2)
+                                : [recipientName];
+
+                            doc.setFont('helvetica', 'normal');
+                            const placeLines = wrapLongText
+                                ? doc.splitTextToSize(finalPlace, maxRightW).slice(0, 2)
+                                : [finalPlace];
+
+                            const lineStep = undFontSize * 0.3527 * 1.38;
+                            const totalBlockLines = 1 + nameLines.length + 1 + placeLines.length;
+                            const totalHeight = totalBlockLines * lineStep;
+                            let curY = y + (config.labelH - totalHeight) / 2 + (undFontSize * 0.3527 * 0.85);
+
+                            // Baris 1: Kepada
+                            doc.setFont('helvetica', 'normal');
+                            doc.text(undHeader, rightColX, curY, { maxWidth: maxRightW });
+                            curY += lineStep;
+
+                            // Baris 2: Yth. (kiri) + Nama Penerima Bold (kanan)
+                            doc.setFont('helvetica', 'normal');
+                            doc.text(undSalutation, leftPad, curY);
+                            doc.setFont('helvetica', 'bold');
+                            nameLines.forEach((nLine) => {
+                                doc.text(nLine, rightColX, curY, { maxWidth: maxRightW });
+                                curY += lineStep;
+                            });
+
+                            // Baris 3: di
+                            doc.setFont('helvetica', 'normal');
+                            doc.text(undPrep, rightColX, curY, { maxWidth: maxRightW });
+                            curY += lineStep;
+
+                            // Baris 4: Tempat / Alamat
+                            doc.setFont('helvetica', 'normal');
+                            placeLines.forEach((pLine) => {
+                                doc.text(pLine, rightColX, curY, { maxWidth: maxRightW });
+                                curY += lineStep;
+                            });
+                        } else {
+                            const renderedLines = [];
+                            linesCfg.forEach(lc => {
+                                if (lc.col && rowItem[lc.col] !== undefined && String(rowItem[lc.col]).trim() !== '') {
+                                    const rawText = `${lc.prefix}${rowItem[lc.col]}`;
+                                    doc.setFontSize(lc.size);
+                                    const fontStyle = lc.bold && lc.italic ? 'bolditalic' : lc.bold ? 'bold' : lc.italic ? 'italic' : 'normal';
+                                    doc.setFont('helvetica', fontStyle);
+
+                                    const maxTextWidth = config.labelW - 7;
+                                    if (wrapLongText) {
+                                        const split = doc.splitTextToSize(rawText, maxTextWidth).slice(0, 2);
+                                        split.forEach(part => {
+                                            renderedLines.push({ text: part, size: lc.size, style: fontStyle });
+                                        });
+                                    } else {
+                                        renderedLines.push({ text: rawText, size: lc.size, style: fontStyle });
+                                    }
                                 }
-                            }
-                        });
+                            });
 
-                        const totalTextHeight = renderedLines.reduce((acc, item) => acc + (item.size * 0.3527 * 1.25), 0);
-                        let currentY = y + (config.labelH - totalTextHeight) / 2 + (renderedLines[0] ? renderedLines[0].size * 0.3527 * 0.85 : 3);
+                            const totalTextHeight = renderedLines.reduce((acc, item) => acc + (item.size * 0.3527 * 1.25), 0);
+                            let currentY = y + (config.labelH - totalTextHeight) / 2 + (renderedLines[0] ? renderedLines[0].size * 0.3527 * 0.85 : 3);
 
-                        renderedLines.forEach(item => {
-                            doc.setFontSize(item.size);
-                            doc.setFont('helvetica', item.style);
-                            doc.setTextColor(20, 20, 20);
+                            renderedLines.forEach(item => {
+                                doc.setFontSize(item.size);
+                                doc.setFont('helvetica', item.style);
+                                doc.setTextColor(20, 20, 20);
 
-                            let textX = x + config.labelW / 2;
-                            if (textAlign === 'left') textX = x + 3.5;
-                            if (textAlign === 'right') textX = x + config.labelW - 3.5;
+                                let textX = x + config.labelW / 2;
+                                if (textAlign === 'left') textX = x + 3.5;
+                                if (textAlign === 'right') textX = x + config.labelW - 3.5;
 
-                            doc.text(item.text, textX, currentY, { align: textAlign, maxWidth: config.labelW - 7 });
-                            currentY += item.size * 0.3527 * 1.25;
-                        });
+                                doc.text(item.text, textX, currentY, { align: textAlign, maxWidth: config.labelW - 7 });
+                                currentY += item.size * 0.3527 * 1.25;
+                            });
+                        }
                     }
                 }
             }
@@ -1632,8 +1781,32 @@
         }
 
         // =========================================================================
-        // 9. UTILITAS KEAMANAN STRING
+        // 9. UTILITAS KEAMANAN STRING & NOTIFIKASI TOAST
         // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-opacity duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
         function escapeHTML(str) {
             return String(str)
                 .replace(/&/g, '&amp;')
